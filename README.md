@@ -1,75 +1,88 @@
-# React + TypeScript + Vite
+# FitSlot — Fitness Class Booking SPA
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> University coursework project | React 19 + TypeScript + Vite
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Run
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | Description |
+|---|---|
+| `npm run dev` | Start dev server at http://localhost:5173/fitslot/ |
+| `npm run build` | Production build |
+| `npm run preview` | Preview production build locally |
+| `npm test` | Run Vitest unit tests |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Features
 
+- Browse and filter fitness classes by type, level and day
+- Book and cancel classes (member account)
+- Admin panel: create, edit and delete classes
+- Role-based protected routes
+- Simulated authentication with fake token expiry
+- Fully accessible: semantic HTML, ARIA labels, keyboard navigation
+- Mobile-first responsive design (375px → 1280px)
+- Error boundaries and React.lazy code splitting
+
+## Screenshots
+
+> _Add screenshots here after deployment_
+
+## JSON Data Structure
+
+### `public/data/classes.json`
+```json
+{
+  "id": "cls-001",
+  "title": "Morning Flow Yoga",
+  "type": "Yoga",
+  "level": "Beginner",
+  "instructor": "Sarah Mitchell",
+  "day": "Monday",
+  "startTime": "07:00",
+  "durationMinutes": 60,
+  "capacity": 20,
+  "enrolled": 14,
+  "location": "Studio A",
+  "description": "...",
+  "imageUrl": "https://...",
+  "status": "active"
+}
 ```
+
+### `public/data/users.json`
+```json
+{
+  "id": "user-001",
+  "name": "Alex Johnson",
+  "email": "alex@demo.com",
+  "password": "demo123",
+  "role": "member",
+  "bookings": ["cls-003"]
+}
+```
+
+**Demo credentials:**
+| Email | Password | Role |
+|---|---|---|
+| alex@demo.com | demo123 | member |
+| jamie@demo.com | demo123 | member |
+| admin@demo.com | admin123 | admin |
+
+## Deployed URL
+
+> _Add GitHub Pages URL here_
+
+---
+
+## Reflection
+
+<!-- 250–400 words — write after completing the project -->
+
+## AI Tools Declaration
+
+<!-- Declare any AI tools used during development -->
