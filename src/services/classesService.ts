@@ -1,8 +1,6 @@
 import type { FitnessClass } from '../types'
 import { delay } from '../utils'
-
-// Single source of truth for the JSON path
-const CLASSES_URL = '/fitslot/data/classes.json'
+import { API_URLS } from './config'
 
 // In-memory store so CRUD mutations survive within a session
 // (resets on page refresh — intentional for a demo app)
@@ -11,7 +9,7 @@ let cache: FitnessClass[] | null = null
 async function getAll(): Promise<FitnessClass[]> {
   if (cache) return cache
   await delay()
-  const res = await fetch(CLASSES_URL)
+  const res = await fetch(API_URLS.classes)
   if (!res.ok) throw new Error('Failed to load classes')
   cache = (await res.json()) as FitnessClass[]
   return cache

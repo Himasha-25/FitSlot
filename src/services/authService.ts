@@ -1,12 +1,10 @@
 import type { User, AuthUser } from '../types'
 import { delay, generateFakeToken } from '../utils'
-
-// Single source of truth for the JSON path
-const USERS_URL = '/fitslot/data/users.json'
+import { API_URLS } from './config'
 
 async function fetchUsers(): Promise<User[]> {
   await delay(300)
-  const res = await fetch(USERS_URL)
+  const res = await fetch(API_URLS.users)
   if (!res.ok) throw new Error('Failed to load users')
   return res.json() as Promise<User[]>
 }
