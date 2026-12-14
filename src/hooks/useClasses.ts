@@ -1,14 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { FitnessClass } from '../types'
 import { classesService } from '../services/classesService'
-import { bookingService } from '../services/bookingService'
+import { useBookingStore } from '../store/bookingStore'
+import { useUIStore } from '../store/uiStore'
+import type { FitnessClass } from '../types'
 
-// Stable query key factory — keeps invalidation calls consistent
+// Query key factory — keeps keys consistent across hooks
 export const classKeys = {
   all: ['classes'] as const,
   detail: (id: string) => ['classes', id] as const,
 }
 
+/** Fetch all classes */
 export function useClasses() {
   return useQuery({
     queryKey: classKeys.all,
@@ -16,60 +18,95 @@ export function useClasses() {
   })
 }
 
+/** Fetch a single class by id */
 export function useClass(id: string) {
   return useQuery({
     queryKey: classKeys.detail(id),
     queryFn: () => classesService.getById(id),
-    enabled: Boolean(id),
+    enabled: !!id, // don't run if id is empty
   })
 }
 
+/** Admin: create a new class */
 export function useCreateClass() {
-  const qc = useQueryClient()
+  const queryClient = useQueryClient()
+  const addToast = useUIStore((s) => s.addToast)
+
   return useMutation({
     mutationFn: (data: Omit<FitnessClass, 'id'>) => classesService.create(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: classKeys.all }),
+    onSuccess: () => {
+      // Invalidate list so it refetches with the new class
+      queryClient.invalidateQueries({ queryKey: classKeys.all })
+      addToast('Class created successfully', 'success')
+    },
+    onError: (err: Error) => addToast(err.message, 'error'),
   })
 }
 
+/** Admin: update an existing class */
 export function useUpdateClass() {
-  const qc = useQueryClient()
+  const queryClient = useQueryClient()
+  const addToast = useUIStore((s) => s.addToast)
+
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<Omit<FitnessClass, 'id'>> }) =>
       classesService.update(id, data),
     onSuccess: (updated) => {
-      // Invalidate both the list and the specific detail cache
-      qc.invalidateQueries({ queryKey: classKeys.all })
-      qc.invalidateQueries({ queryKey: classKeys.detail(updated.id) })
+      queryClient.invalidateQueries({ queryKey: classKeys.all })
+      queryClient.invalidateQueries({ queryKey: classKeys.detail(updated.id) })
+      addToast('Class updated successfully', 'success')
     },
+    onError: (err: Error) => addToast(err.message, 'error'),
   })
 }
 
+/** Admin: delete a class */
 export function useDeleteClass() {
-  const qc = useQueryClient()
+  const queryClient = useQueryClient()
+  const addToast = useUIStore((s) => s.addToast)
+
   return useMutation({
     mutationFn: (id: string) => classesService.remove(id),
-    onSuccess: (_data, id) => {
-      qc.invalidateQueries({ queryKey: classKeys.all })
-      // Remove the stale detail entry immediately rather than waiting for GC
-      qc.removeQueries({ queryKey: classKeys.detail(id) })
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: classKeys.all })
+      addToast('Class deleted', 'success')
     },
+    onError: (err: Error) => addToast(err.message, 'error'),
   })
 }
 
+/** Member: book a class */
 export function useBookClass() {
-  const qc = useQueryClient()
+  const queryClient = useQueryClient()
+  const book = useBookingStore((s) => s.book)
+  const addToast = useUIStore((s) => s.addToast)
+
   return useMutation({
-    mutationFn: (classId: string) => bookingService.bookClass(classId),
-    // Invalidate list so enrolled counts re-render everywhere
-    onSuccess: () => qc.invalidateQueries({ queryKey: classKeys.all }),
+    mutationFn: (id: string) => classesService.incrementEnrolled(id),
+    onSuccess: (updated) => {
+      book(updated.id) // update Zustand booking list
+      queryClient.invalidateQueries({ queryKey: classKeys.all })
+      queryClient.invalidateQueries({ queryKey: classKeys.detail(updated.id) })
+      addToast('Class booked!', 'success')
+    },
+    onError: (err: Error) => addToast(err.message, 'error'),
   })
 }
 
-export function useCancelBooking() {
-  const qc = useQueryClient()
+/** Member: cancel a booking */
+export function useCancelClass() {
+  const queryClient = useQueryClient()
+  const cancel = useBookingStore((s) => s.cancel)
+  const addToast = useUIStore((s) => s.addToast)
+
   return useMutation({
-    mutationFn: (classId: string) => bookingService.cancelBooking(classId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: classKeys.all }),
+    mutationFn: (id: string) => classesService.decrementEnrolled(id),
+    onSuccess: (updated) => {
+      cancel(updated.id) // remove from Zustand booking list
+      queryClient.invalidateQueries({ queryKey: classKeys.all })
+      queryClient.invalidateQueries({ queryKey: classKeys.detail(updated.id) })
+      addToast('Booking cancelled', 'info')
+    },
+    onError: (err: Error) => addToast(err.message, 'error'),
   })
 }
