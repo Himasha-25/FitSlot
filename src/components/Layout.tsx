@@ -9,11 +9,10 @@ export default function Layout() {
     <div className="layout">
       <RefreshBanner />
       <Header />
-      <main className="main" id="main-content">
-        <div className="container">
-          <Outlet />
-        </div>
-      </main>
+      {/* Pages that need a container use it themselves; pages like LoginPage render their own <main> */}
+      <div className="main" id="main-content">
+        <Outlet />
+      </div>
       <Footer />
     </div>
   )

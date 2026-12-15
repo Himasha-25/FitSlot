@@ -1,4 +1,5 @@
-// Placeholder — will be replaced with router + providers in the next step
+import AppRoutes from './routes/AppRoutes'
+
 export default function App() {
-  return <div>FitSlot loading…</div>
+  return <AppRoutes />
 }
