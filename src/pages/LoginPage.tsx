@@ -77,7 +77,7 @@ export default function LoginPage() {
       <div className={styles.card}>
         <h1>Login</h1>
 
-        {formError && <ErrorMessage message={formError} />}
+        {formError && <ErrorMessage message={formError} variant="block" />}
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <FormField
@@ -86,12 +86,17 @@ export default function LoginPage() {
             type="email"
             autoComplete="username"
             error={errors.email?.message}
+            required
             {...register('email')}
           />
 
-          {/* Password field needs a show/hide toggle, so we wrap it manually */}
-          <div className="form-field">
-            <label htmlFor="password">Password</label>
+          {/* Password field uses FormField children prop for the show/hide toggle */}
+          <FormField
+            id="password"
+            label="Password"
+            error={errors.password?.message}
+            required
+          >
             <div className={styles.passwordWrapper}>
               <input
                 id="password"
@@ -110,12 +115,7 @@ export default function LoginPage() {
                 {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
-            {errors.password && (
-              <span id="password-error" className="form-field__error" role="alert">
-                {errors.password.message}
-              </span>
-            )}
-          </div>
+          </FormField>
 
           <Button
             type="submit"

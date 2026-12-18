@@ -13,6 +13,7 @@ const AdminClassesPage   = lazy(() => import('../pages/AdminClassesPage'))
 const AdminClassNewPage  = lazy(() => import('../pages/AdminClassNewPage'))
 const AdminClassEditPage = lazy(() => import('../pages/AdminClassEditPage'))
 const NotFoundPage       = lazy(() => import('../pages/NotFoundPage'))
+const ComponentsPage     = lazy(() => import('../pages/ComponentsPage'))
 
 export default function AppRoutes() {
   return (
@@ -37,6 +38,9 @@ export default function AppRoutes() {
             <Route path="/admin/classes/new"      element={<AdminClassNewPage />} />
             <Route path="/admin/classes/:id/edit" element={<AdminClassEditPage />} />
           </Route>
+
+          {/* Dev-only component showcase — remove before submission */}
+          <Route path="/components" element={<ComponentsPage />} />
 
           {/* 404 */}
           <Route path="*" element={<NotFoundPage />} />
