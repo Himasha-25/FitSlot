@@ -1,70 +1,93 @@
-import { useState } from 'react'
-import { StatusBadge } from '../components/ui/StatusBadge'
-import { EmptyState } from '../components/ui/EmptyState'
+// TODO: replace this demo with the full filter/sort/paginate logic in the next task
+import { useState, useMemo } from 'react'
+import { useClasses } from '../hooks/useClasses'
+import { ClassCard } from '../components/ClassCard'
+import { SearchBar } from '../components/SearchBar'
+import { Pagination } from '../components/Pagination'
+import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
-import { Button } from '../components/ui/Button'
+import { EmptyState } from '../components/ui/EmptyState'
 
-// Temporary demo data — will be replaced by real useClasses hook
-const DEMO_CLASSES = [
-  { id: 'cls-001', title: 'Morning Flow Yoga', enrolled: 14, capacity: 20 },
-  { id: 'cls-002', title: 'HIIT Blast',        enrolled: 18, capacity: 20 },
-  { id: 'cls-003', title: 'Spin Express',       enrolled: 20, capacity: 20 },
-]
+const PAGE_SIZE = 6 // TODO: move to a shared constant when building the real page
 
 export default function ClassesPage() {
-  const [filtered, setFiltered] = useState(true)
-  const [hasError, setHasError] = useState(false)
+  const { data: classes, isLoading, isError, refetch } = useClasses()
+
+  // TODO: lift search + page state into a useClassFilters hook in the next task
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+
+  // Reset to page 1 whenever the search term changes
+  function handleSearch(value: string) {
+    setSearch(value)
+    setPage(1)
+  }
+
+  const filtered = useMemo(() => {
+    if (!classes) return []
+    const q = search.toLowerCase()
+    return q
+      ? classes.filter(
+          (c) =>
+            c.title.toLowerCase().includes(q) ||
+            c.instructor.toLowerCase().includes(q) ||
+            c.type.toLowerCase().includes(q),
+        )
+      : classes
+  }, [classes, search])
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
+  const paginated  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  if (isLoading) return <LoadingSpinner fullPage />
+
+  if (isError) {
+    return (
+      <ErrorMessage
+        message="Could not load classes. Please check your connection."
+        variant="block"
+        onRetry={() => refetch()}
+      />
+    )
+  }
 
   return (
     <>
-      <h1>Classes</h1>
+      <h1 className="mb-4">Classes</h1>
 
-      {hasError && (
-        <ErrorMessage
-          message="Could not load classes. Please check your connection."
-          variant="block"
-          onRetry={() => setHasError(false)}
+      {/* Search bar — TODO: add type/level/day filter dropdowns in next task */}
+      <div className="mb-4" style={{ maxWidth: 480 }}>
+        <SearchBar
+          value={search}
+          onChange={handleSearch}
+          label="Search classes"
+          placeholder="Search by title, instructor or type…"
         />
-      )}
-
-      {/* StatusBadge demo row */}
-      <section className="d-flex flex-wrap gap-3 align-items-center my-4">
-        <strong>Availability badges:</strong>
-        <StatusBadge enrolled={14} capacity={20} />
-        <StatusBadge enrolled={18} capacity={20} />
-        <StatusBadge enrolled={20} capacity={20} />
-      </section>
-
-      {/* Class list */}
-      <ul className="list-unstyled d-flex flex-column gap-3">
-        {DEMO_CLASSES.map((c) => (
-          <li
-            key={c.id}
-            className="d-flex justify-content-between align-items-center p-3 bg-white rounded shadow-sm"
-          >
-            <span>{c.title}</span>
-            <StatusBadge enrolled={c.enrolled} capacity={c.capacity} />
-          </li>
-        ))}
-      </ul>
-
-      {filtered && (
-        <EmptyState
-          title="No classes match your filters"
-          message="Try adjusting or clearing your filters to see more classes."
-          actionLabel="Clear filters"
-          onAction={() => setFiltered(false)}
-        />
-      )}
-
-      <div className="mt-5 d-flex gap-3">
-        <Button variant="secondary" size="sm" onClick={() => setFiltered((v) => !v)}>
-          Toggle empty state
-        </Button>
-        <Button variant="danger" size="sm" onClick={() => setHasError((v) => !v)}>
-          Toggle error
-        </Button>
       </div>
+
+      {paginated.length === 0 ? (
+        <EmptyState
+          title="No classes found"
+          message="Try a different search term."
+          actionLabel="Clear search"
+          onAction={() => handleSearch('')}
+        />
+      ) : (
+        <>
+          {/* TODO: swap .grid-cards for row/col when adding filter sidebar */}
+          <div className="grid-cards mb-4">
+            {paginated.map((c) => (
+              <ClassCard key={c.id} gymClass={c} />
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </>
+      )}
     </>
   )
 }
