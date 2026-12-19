@@ -39,24 +39,24 @@ export function ClassCard({ gymClass, actions }: ClassCardProps) {
       <div className="card-body d-flex flex-column gap-2">
         {/* Type + level badges */}
         <div className="d-flex gap-1 flex-wrap">
-          <span className="badge text-bg-secondary">{type}</span>
-          <span className="badge text-bg-light border">{level}</span>
+          {/* Darker gray (#495057) keeps white text above 4.5:1 on this bg */}
+          <span className="badge" style={{ backgroundColor: '#495057', color: '#fff' }}>{type}</span>
+          <span className="badge text-bg-light border" style={{ color: '#0F172A' }}>{level}</span>
         </div>
 
         <h3 className="h5 card-title mb-0">{title}</h3>
 
         <ul className="list-unstyled mb-0 small text-muted d-flex flex-column gap-1">
           <li>
-            {/* Person icon — decorative */}
-            <span aria-hidden="true">👤 </span>
+            <i className="bi bi-person text-secondary me-1" aria-hidden="true" />
             {instructor}
           </li>
           <li>
-            <span aria-hidden="true">📅 </span>
+            <i className="bi bi-calendar-event text-secondary me-1" aria-hidden="true" />
             {day} · {formatTime(startTime)} · {durationMinutes} min
           </li>
           <li>
-            <span aria-hidden="true">📍 </span>
+            <i className="bi bi-geo-alt text-secondary me-1" aria-hidden="true" />
             {location}
           </li>
         </ul>

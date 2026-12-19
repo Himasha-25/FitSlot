@@ -9,9 +9,15 @@
   --bs-body-bg: #F8FAFC;
   --bs-body-color: #0F172A;
   --bs-body-font-family: 'Inter', system-ui, sans-serif;
+
+  /* Muted / secondary text — #6c757d fails 4.5:1 on #F8FAFC; #4B5563 passes */
+  --bs-secondary-color: #4B5563;
+
+  /* Focus ring — replaces Bootstrap's blue glow with orange */
+  --bs-focus-ring-color: rgba(194, 65, 12, 0.35);
 }
 
-/* btn-primary: override Bootstrap's blue with our orange */
+/* ── btn-primary: override Bootstrap's blue with our orange ── */
 .btn-primary {
   --bs-btn-bg: #C2410C;
   --bs-btn-border-color: #C2410C;
@@ -26,7 +32,7 @@
   --bs-btn-active-color: #fff;
 }
 
-/* btn-outline-primary: orange outline variant */
+/* ── btn-outline-primary: orange outline variant ── */
 .btn-outline-primary {
   --bs-btn-color: #C2410C;
   --bs-btn-border-color: #C2410C;
@@ -36,8 +42,41 @@
   --bs-btn-active-bg: #9A3412;
   --bs-btn-active-border-color: #9A3412;
   --bs-btn-active-color: #fff;
-  --bs-btn-disabled-color: #C2410C;
-  --bs-btn-disabled-border-color: #C2410C;
+  /* Disabled: clearly muted so it doesn't look interactive */
+  --bs-btn-disabled-color: #9A6050;
+  --bs-btn-disabled-border-color: #9A6050;
+  --bs-btn-disabled-bg: transparent;
+}
+
+/* ── Pagination: orange theme ── */
+.pagination {
+  --bs-pagination-color: #C2410C;
+  --bs-pagination-hover-color: #9A3412;
+  --bs-pagination-focus-color: #9A3412;
+  --bs-pagination-active-bg: #C2410C;
+  --bs-pagination-active-border-color: #C2410C;
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.25);
+}
+
+/* ── Focus rings: replace Bootstrap blue with orange ── */
+/* form-control / form-select */
+.form-control:focus,
+.form-select:focus {
+  border-color: #C2410C;
+  box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.25);
+}
+/* buttons */
+.btn:focus-visible {
+  box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.35);
+}
+/* pagination links */
+.page-link:focus {
+  box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.25);
+  color: #9A3412;
+}
+/* navbar toggler */
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.25);
 }
 
 /* ── Focus visible ── */
@@ -45,6 +84,40 @@
 :focus-visible {
   outline: 2px solid #C2410C;
   outline-offset: 2px;
+}
+
+/* ── Text contrast fix ── */
+/* Bootstrap's default muted (#6c757d) is ~4.0:1 on #F8FAFC — below 4.5:1 AA.
+   #4B5563 gives ~6.1:1. */
+.text-muted {
+  color: #4B5563 !important;
+}
+/* text-secondary uses --bs-secondary-color which we've already overridden above,
+   but some Bootstrap internals use the class directly */
+.text-secondary {
+  color: #4B5563 !important;
+}
+
+/* ── Badge contrast fixes ── */
+/* Bootstrap's text-bg-success uses #198754 bg with white text → 3.0:1 — fails.
+   Use darker green #146C43 (4.6:1 with white). */
+.badge.text-bg-success {
+  background-color: #146C43 !important;
+  color: #fff !important;
+}
+/* text-bg-warning: yellow bg with Bootstrap's dark text is fine, but ensure
+   dark text is always used (Bootstrap already does this; belt-and-braces). */
+.badge.text-bg-warning {
+  color: #0F172A !important;
+}
+/* text-bg-danger (#dc3545 bg, white text) → 4.6:1 — passes; no change needed. */
+
+/* ── Hide native browser search-cancel button ── */
+/* type="search" renders a native ✕ in Chrome/Safari; we provide our own. */
+input[type='search'].no-native-clear::-webkit-search-cancel-button,
+input[type='search'].no-native-clear::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
 }
 
 /* ── Skip-to-content link ── */

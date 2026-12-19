@@ -41,20 +41,22 @@ export function SearchBar({
         {label}
       </label>
       <div className="input-group">
-        {/* Decorative search icon */}
         <span className="input-group-text" aria-hidden="true">
-          🔍
+          {/* Monochrome Bootstrap Icon — consistent across all OS */}
+          <i className="bi bi-search" />
         </span>
         <input
           id={inputId}
           type="search"
-          className="form-control"
+          /* no-native-clear: hides the browser's built-in ✕ (see global.css) */
+          className="form-control no-native-clear"
           placeholder={placeholder}
           value={local}
           onChange={(e) => setLocal(e.target.value)}
           autoComplete="off"
+          spellCheck={false}
         />
-        {/* Clear button — only visible when there is text */}
+        {/* Custom clear button — only visible when there is text */}
         {local && (
           <button
             type="button"
