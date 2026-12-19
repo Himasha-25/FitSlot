@@ -73,6 +73,13 @@ npm install
 | jamie@demo.com | demo123 | member |
 | admin@demo.com | admin123 | admin |
 
+## Styling approach
+
+- **Bootstrap 5 (CSS only)** — `bootstrap/dist/css/bootstrap.min.css` is imported in `main.tsx`. Bootstrap's JavaScript bundle is not loaded; the mobile navbar collapse is controlled by React state.
+- **Orange theme override** — Bootstrap CSS variables (`--bs-primary`, `--bs-btn-bg`, etc.) are overridden in `global.css` to use `#C2410C` (orange-700), chosen for WCAG AA contrast on white backgrounds.
+- **Breakpoints used** — Bootstrap's standard grid: 576 px (sm), 768 px (md), 992 px (lg), 1200 px (xl). The navbar collapses below `md` (768 px).
+- **Custom CSS kept** — only rules Bootstrap cannot provide: skip-to-content link, `:focus-visible` orange outline, and the `.grid-cards` CSS Grid helper for the class listing.
+
 ## Deployed URL
 
 > _Add GitHub Pages URL here_

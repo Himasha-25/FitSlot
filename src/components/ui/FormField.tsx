@@ -9,6 +9,8 @@ export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
    *  custom controls (e.g. password + show/hide toggle). RHF register spread
    *  still works on the child element directly. */
   children?: ReactNode
+  /** Pass 'select' to render a <select> instead of <input> */
+  as?: 'input' | 'select'
 }
 
 /**
@@ -17,31 +19,38 @@ export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
  */
 export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
   function FormField(
-    { id, label, error, hint, required, children, className = '', ...inputProps },
+    { id, label, error, hint, required, children, className = '', as: Tag = 'input', ...inputProps },
     ref,
   ) {
     const errorId = `${id}-error`
-    const hintId = `${id}-hint`
+    const hintId  = `${id}-hint`
     const describedBy =
       [error ? errorId : '', hint ? hintId : ''].filter(Boolean).join(' ') || undefined
 
+    const inputClass = [
+      Tag === 'select' ? 'form-select' : 'form-control',
+      error ? 'is-invalid' : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+
     return (
-      <div className={`form-field ${className}`.trim()}>
-        <label htmlFor={id}>
+      <div className={`mb-3 ${className}`.trim()}>
+        <label htmlFor={id} className="form-label fw-semibold">
           {label}
           {required && (
             <>
               {' '}
               <span aria-hidden="true">*</span>
-              <span className="sr-only">required</span>
+              <span className="visually-hidden">required</span>
             </>
           )}
         </label>
 
         {hint && (
-          <span id={hintId} className="form-field__hint">
+          <div id={hintId} className="form-text mb-1">
             {hint}
-          </span>
+          </div>
         )}
 
         {children ?? (
@@ -49,6 +58,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             ref={ref}
             id={id}
             required={required}
+            className={inputClass}
             aria-describedby={describedBy}
             aria-invalid={error ? true : undefined}
             {...inputProps}
@@ -56,11 +66,9 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
         )}
 
         {error && (
-          /* role="alert" announces immediately; aria-live="polite" is redundant
-             but kept as a belt-and-braces for older AT */
-          <span id={errorId} className="form-field__error" role="alert">
+          <div id={errorId} className="invalid-feedback d-block" role="alert">
             {error}
-          </span>
+          </div>
         )}
       </div>
     )

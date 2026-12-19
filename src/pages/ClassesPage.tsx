@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
+import { Button } from '../components/ui/Button'
 
 // Temporary demo data — will be replaced by real useClasses hook
 const DEMO_CLASSES = [
@@ -15,10 +16,9 @@ export default function ClassesPage() {
   const [hasError, setHasError] = useState(false)
 
   return (
-    <main className="container" style={{ paddingBlock: 'var(--space-8)' }}>
+    <>
       <h1>Classes</h1>
 
-      {/* Block-variant error with retry — used when data fetch fails */}
       {hasError && (
         <ErrorMessage
           message="Could not load classes. Please check your connection."
@@ -28,24 +28,26 @@ export default function ClassesPage() {
       )}
 
       {/* StatusBadge demo row */}
-      <section style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', margin: 'var(--space-6) 0' }}>
+      <section className="d-flex flex-wrap gap-3 align-items-center my-4">
         <strong>Availability badges:</strong>
         <StatusBadge enrolled={14} capacity={20} />
         <StatusBadge enrolled={18} capacity={20} />
         <StatusBadge enrolled={20} capacity={20} />
       </section>
 
-      {/* Class list with per-card StatusBadge */}
-      <ul style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {/* Class list */}
+      <ul className="list-unstyled d-flex flex-column gap-3">
         {DEMO_CLASSES.map((c) => (
-          <li key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-4)', background: 'var(--color-surface)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-sm)' }}>
+          <li
+            key={c.id}
+            className="d-flex justify-content-between align-items-center p-3 bg-white rounded shadow-sm"
+          >
             <span>{c.title}</span>
             <StatusBadge enrolled={c.enrolled} capacity={c.capacity} />
           </li>
         ))}
       </ul>
 
-      {/* EmptyState — shown when filters return no results */}
       {filtered && (
         <EmptyState
           title="No classes match your filters"
@@ -55,15 +57,14 @@ export default function ClassesPage() {
         />
       )}
 
-      {/* Dev buttons to toggle demo states */}
-      <div style={{ marginTop: 'var(--space-8)', display: 'flex', gap: 'var(--space-3)' }}>
-        <button className="btn btn--secondary btn--sm" onClick={() => setFiltered((v) => !v)}>
+      <div className="mt-5 d-flex gap-3">
+        <Button variant="secondary" size="sm" onClick={() => setFiltered((v) => !v)}>
           Toggle empty state
-        </button>
-        <button className="btn btn--danger btn--sm" onClick={() => setHasError((v) => !v)}>
+        </Button>
+        <Button variant="danger" size="sm" onClick={() => setHasError((v) => !v)}>
           Toggle error
-        </button>
+        </Button>
       </div>
-    </main>
+    </>
   )
 }

@@ -7,7 +7,6 @@ import { useLogin, useAuth } from '../hooks/useAuth'
 import { FormField } from '../components/ui/FormField'
 import { Button } from '../components/ui/Button'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
-import styles from '../styles/LoginPage.module.css'
 
 const schema = z.object({
   email: z
@@ -23,9 +22,9 @@ const schema = z.object({
 type LoginFields = z.infer<typeof schema>
 
 const DEMO_ACCOUNTS = [
-  { email: 'alex@demo.com', password: 'demo123', role: 'Member' },
-  { email: 'jamie@demo.com', password: 'demo123', role: 'Member' },
-  { email: 'admin@demo.com', password: 'admin123', role: 'Admin' },
+  { email: 'alex@demo.com',  password: 'demo123',  role: 'Member' },
+  { email: 'jamie@demo.com', password: 'demo123',  role: 'Member' },
+  { email: 'admin@demo.com', password: 'admin123', role: 'Admin'  },
 ]
 
 export default function LoginPage() {
@@ -61,7 +60,6 @@ export default function LoginPage() {
       await loginMutation.mutateAsync(data)
       navigate(from, { replace: true })
     } catch {
-      // useLogin's onError fires a toast; we also show inline error
       setFormError('Incorrect email or password. Please try again.')
     }
   }
@@ -73,85 +71,102 @@ export default function LoginPage() {
   }
 
   return (
-    <main className={styles.page}>
-      <div className={styles.card}>
-        <h1>Login</h1>
+    <div className="container">
+      <div className="row justify-content-center">
+        <div className="col-12 col-md-8 col-lg-5">
+          <div className="card shadow-sm mt-5">
+            <div className="card-body p-4">
+              <h1 className="h3 mb-4">Login</h1>
 
-        {formError && <ErrorMessage message={formError} variant="block" />}
+              {formError && (
+                <ErrorMessage message={formError} variant="block" />
+              )}
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <FormField
-            id="email"
-            label="Email address"
-            type="email"
-            autoComplete="username"
-            error={errors.email?.message}
-            required
-            {...register('email')}
-          />
+              <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                <FormField
+                  id="email"
+                  label="Email address"
+                  type="email"
+                  autoComplete="username"
+                  error={errors.email?.message}
+                  required
+                  {...register('email')}
+                />
 
-          {/* Password field uses FormField children prop for the show/hide toggle */}
-          <FormField
-            id="password"
-            label="Password"
-            error={errors.password?.message}
-            required
-          >
-            <div className={styles.passwordWrapper}>
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                aria-describedby={errors.password ? 'password-error' : undefined}
-                aria-invalid={errors.password ? true : undefined}
-                {...register('password')}
-              />
-              <button
-                type="button"
-                className={styles.showToggle}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((v) => !v)}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </div>
-          </FormField>
+                {/* Password field with show/hide toggle inside an input-group */}
+                <FormField
+                  id="password"
+                  label="Password"
+                  error={errors.password?.message}
+                  required
+                >
+                  <div className="input-group">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      className={`form-control${errors.password ? ' is-invalid' : ''}`}
+                      aria-describedby={errors.password ? 'password-error' : undefined}
+                      aria-invalid={errors.password ? true : undefined}
+                      {...register('password')}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary"
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword((v) => !v)}
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                </FormField>
 
-          <Button
-            type="submit"
-            variant="primary"
-            className={styles.submitBtn}
-            loading={isSubmitting}
-            disabled={!isValid || isSubmitting}
-          >
-            {isSubmitting ? 'Logging in…' : 'Log in'}
-          </Button>
-        </form>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  fullWidth
+                  loading={isSubmitting}
+                  disabled={!isValid || isSubmitting}
+                  className="mt-2"
+                >
+                  {isSubmitting ? 'Logging in…' : 'Log in'}
+                </Button>
+              </form>
 
-        {/* Demo accounts — lets the lecturer log in quickly */}
-        <div className={styles.demoBox}>
-          <h2>Demo accounts</h2>
-          <p className={styles.demoNote}>
-            These are fake demo accounts. Do not enter real passwords.
-          </p>
-          {DEMO_ACCOUNTS.map((a) => (
-            <div key={a.email} className={styles.demoAccount}>
-              <div className={styles.demoCredentials}>
-                <strong>{a.role}</strong>
-                <span>{a.email}</span>
-                <span>pw: {a.password}</span>
+              {/* Demo accounts — lets the lecturer log in quickly */}
+              <div className="card bg-light border-0 mt-3">
+                <div className="card-body">
+                  <h2 className="h6 mb-1">Demo accounts</h2>
+                  <p className="text-muted small mb-3">
+                    These are fake demo accounts. Do not enter real passwords.
+                  </p>
+                  {DEMO_ACCOUNTS.map((a) => (
+                    <div
+                      key={a.email}
+                      className="d-flex justify-content-between align-items-center py-2 border-bottom"
+                    >
+                      <div className="small">
+                        <strong>{a.role}</strong>
+                        <div className="text-muted">{a.email}</div>
+                        <div className="text-muted">pw: {a.password}</div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => fillDemo(a.email, a.password)}
+                      >
+                        Use this account
+                      </Button>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => fillDemo(a.email, a.password)}
-              >
-                Use this account
-              </Button>
+
             </div>
-          ))}
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

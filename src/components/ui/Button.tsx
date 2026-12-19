@@ -1,11 +1,17 @@
 import type { ButtonHTMLAttributes } from 'react'
-import LoadingSpinner from './LoadingSpinner'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost'
   size?: 'sm' | 'md'
   loading?: boolean
   fullWidth?: boolean
+}
+
+const VARIANT_CLASS: Record<NonNullable<ButtonProps['variant']>, string> = {
+  primary:   'btn-primary',
+  secondary: 'btn-outline-secondary',
+  danger:    'btn-danger',
+  ghost:     'btn-link',
 }
 
 export function Button({
@@ -16,14 +22,14 @@ export function Button({
   disabled,
   children,
   className = '',
-  type = 'button', // prevent accidental form submits
+  type = 'button',
   ...rest
 }: ButtonProps) {
   const classes = [
     'btn',
-    `btn--${variant}`,
-    `btn--${size}`,
-    fullWidth ? 'btn--full' : '',
+    VARIANT_CLASS[variant],
+    size === 'sm' ? 'btn-sm' : '',
+    fullWidth ? 'w-100' : '',
     className,
   ]
     .filter(Boolean)
@@ -37,8 +43,12 @@ export function Button({
       aria-busy={loading || undefined}
       {...rest}
     >
-      {/* Spinner sits inline so text stays visible (spec requirement) */}
-      {loading && <LoadingSpinner size="sm" label="" aria-hidden />}
+      {loading && (
+        <span
+          className="spinner-border spinner-border-sm me-2"
+          aria-hidden="true"
+        />
+      )}
       {children}
     </button>
   )

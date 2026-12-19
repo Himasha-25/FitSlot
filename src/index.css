@@ -1,2 +1,3 @@
-/* Entry point — imports global design tokens and reset */
+/* Bootstrap is imported in main.tsx before this file.
+   global.css contains our theme overrides and minimal custom rules. */
 @import './styles/global.css';

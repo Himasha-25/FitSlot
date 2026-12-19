@@ -11,8 +11,14 @@ export function ErrorMessage({
   variant = 'inline',
   onRetry,
 }: ErrorMessageProps) {
+  /* inline: compact; block: full alert box */
+  const cls =
+    variant === 'block'
+      ? 'alert alert-danger d-flex align-items-center gap-2'
+      : 'alert alert-danger d-flex align-items-center gap-2 py-1 px-2 small'
+
   return (
-    <div className={`error-message error-message--${variant}`} role="alert">
+    <div className={cls} role="alert">
       <span>{message}</span>
       {onRetry && (
         <Button variant="ghost" size="sm" onClick={onRetry}>

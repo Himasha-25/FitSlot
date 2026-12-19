@@ -6,20 +6,14 @@ export interface StatusBadgeProps {
 }
 
 const CONFIG = {
-  'available': { label: 'Available', className: 'badge badge--success' },
-  'few-spots': { label: 'Few spots', className: 'badge badge--warning' },
-  'full':       { label: 'Full',      className: 'badge badge--error'   },
+  'available': { label: 'Available', className: 'badge text-bg-success' },
+  'few-spots': { label: 'Few spots', className: 'badge text-bg-warning' },
+  'full':      { label: 'Full',      className: 'badge text-bg-danger'  },
 } as const
 
 export function StatusBadge({ enrolled, capacity }: StatusBadgeProps) {
   const status = getAvailabilityStatus(enrolled, capacity)
   const { label, className } = CONFIG[status]
 
-  return (
-    <span className={className}>
-      {/* Decorative dot — colour reinforces the text, not the sole indicator */}
-      <span className="badge__dot" aria-hidden="true" />
-      {label}
-    </span>
-  )
+  return <span className={className}>{label}</span>
 }
