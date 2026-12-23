@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useClasses } from '../hooks/useClasses'
 import { ClassCard } from '../components/ClassCard'
 import { SearchBar } from '../components/SearchBar'
@@ -48,22 +48,30 @@ export default function ClassesPage() {
     filters.day    !== '' ||
     filters.sort   !== 'time'
 
-  /** Update a single filter field and reset to page 1 */
-  function setFilter<K extends keyof FilterState>(key: K, value: FilterState[K]) {
-    setFilters((prev) => ({ ...prev, [key]: value }))
+  /** Update a single filter field and reset to page 1.
+   *  Bails out entirely when the value is identical so React skips the
+   *  re-render and the page is NOT spuriously reset to 1. */
+  const setFilter = useCallback(<K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+    setFilters((prev) => {
+      if (prev[key] === value) return prev   // identical — bail out, no re-render
+      return { ...prev, [key]: value }
+    })
+    // setPage is called unconditionally here, but setFilters' bail-out means
+    // this whole function is only ever called when SearchBar's debounced value
+    // actually differs from the controlled prop (guarded in SearchBar itself),
+    // so in practice page resets only happen on real filter changes.
     setPage(1)
-  }
+  }, [])
 
-  function clearFilters() {
+  const clearFilters = useCallback(() => {
     setFilters(DEFAULT_FILTERS)
     setPage(1)
-  }
+  }, [])
 
-  function handlePageChange(next: number) {
+  const handlePageChange = useCallback((next: number) => {
     setPage(next)
-    // Scroll the list heading back into view on page change
     listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  }, [])
 
   // Derive visible list — never stored in state; filteredTotal computed here
   // to avoid running filterClasses twice

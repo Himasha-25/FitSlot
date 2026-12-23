@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import { useDebounce } from '../hooks/useDebounce'
 
 export interface SearchBarProps {
@@ -15,24 +15,36 @@ export function SearchBar({
   placeholder = 'Search…',
   label,
 }: SearchBarProps) {
-  // Local state keeps the input snappy; debounced value drives the parent callback
   const [local, setLocal] = useState(value)
   const debounced = useDebounce(local)
   const inputId = useId()
 
-  // Fire parent onChange only when debounced value settles
-  useEffect(() => {
-    onChange(debounced)
-  }, [debounced, onChange])
+  // Store onChange in a ref so the debounce effect below never needs it as a
+  // dependency. A ref is always current without being a reactive value, which
+  // avoids the infinite loop caused by a new inline function on every render.
+  const onChangeRef = useRef(onChange)
+  useEffect(() => { onChangeRef.current = onChange })
 
-  // Keep local in sync if parent resets value externally (e.g. "Clear filters")
+  // Fire parent callback only when the debounced value settles AND it differs
+  // from the current controlled value — prevents a stale debounced call from
+  // re-triggering the parent after "Clear filters" resets value to ''.
+  useEffect(() => {
+    if (debounced === value) return
+    onChangeRef.current(debounced)
+    // `value` is intentionally omitted: we only want to react to debounced
+    // settling, not to external resets (those are handled by the sync effect).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced])
+
+  // Sync local input when the parent resets value externally (e.g. "Clear filters").
+  // Guarded so it never calls onChange — it is a one-way sync from prop → local.
   useEffect(() => {
     setLocal(value)
   }, [value])
 
   function handleClear() {
     setLocal('')
-    onChange('')
+    onChangeRef.current('')
   }
 
   return (
@@ -42,13 +54,11 @@ export function SearchBar({
       </label>
       <div className="input-group">
         <span className="input-group-text" aria-hidden="true">
-          {/* Monochrome Bootstrap Icon — consistent across all OS */}
           <i className="bi bi-search" />
         </span>
         <input
           id={inputId}
           type="search"
-          /* no-native-clear: hides the browser's built-in ✕ (see global.css) */
           className="form-control no-native-clear"
           placeholder={placeholder}
           value={local}
@@ -56,7 +66,6 @@ export function SearchBar({
           autoComplete="off"
           spellCheck={false}
         />
-        {/* Custom clear button — only visible when there is text */}
         {local && (
           <button
             type="button"
