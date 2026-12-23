@@ -1,5 +1,4 @@
-// TODO: replace this demo with the full filter/sort/paginate logic in the next task
-import { useState, useMemo } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useClasses } from '../hooks/useClasses'
 import { ClassCard } from '../components/ClassCard'
 import { SearchBar } from '../components/SearchBar'
@@ -7,87 +6,234 @@ import { Pagination } from '../components/Pagination'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
+import {
+  filterClasses,
+  sortClasses,
+  paginate,
+  CLASS_TYPES,
+  CLASS_LEVELS,
+  CLASS_DAYS,
+  type SortKey,
+} from '../utils/classFilters'
+import type { ClassType, ClassLevel, Day } from '../types'
 
-const PAGE_SIZE = 6 // TODO: move to a shared constant when building the real page
+const PAGE_SIZE = 6
+
+interface FilterState {
+  search: string
+  type: ClassType | ''
+  level: ClassLevel | ''
+  day: Day | ''
+  sort: SortKey
+}
+
+const DEFAULT_FILTERS: FilterState = {
+  search: '', type: '', level: '', day: '', sort: 'time',
+}
 
 export default function ClassesPage() {
   const { data: classes, isLoading, isError, refetch } = useClasses()
 
-  // TODO: lift search + page state into a useClassFilters hook in the next task
-  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
   const [page, setPage] = useState(1)
 
-  // Reset to page 1 whenever the search term changes
-  function handleSearch(value: string) {
-    setSearch(value)
+  // Ref to the top of the list — scrolled to on page change
+  const listTopRef = useRef<HTMLDivElement>(null)
+
+  // True when any filter differs from the default
+  const isFiltered =
+    filters.search !== '' ||
+    filters.type   !== '' ||
+    filters.level  !== '' ||
+    filters.day    !== '' ||
+    filters.sort   !== 'time'
+
+  /** Update a single filter field and reset to page 1 */
+  function setFilter<K extends keyof FilterState>(key: K, value: FilterState[K]) {
+    setFilters((prev) => ({ ...prev, [key]: value }))
     setPage(1)
   }
 
-  const filtered = useMemo(() => {
-    if (!classes) return []
-    const q = search.toLowerCase()
-    return q
-      ? classes.filter(
-          (c) =>
-            c.title.toLowerCase().includes(q) ||
-            c.instructor.toLowerCase().includes(q) ||
-            c.type.toLowerCase().includes(q),
-        )
-      : classes
-  }, [classes, search])
+  function clearFilters() {
+    setFilters(DEFAULT_FILTERS)
+    setPage(1)
+  }
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
-  const paginated  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  function handlePageChange(next: number) {
+    setPage(next)
+    // Scroll the list heading back into view on page change
+    listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
-  if (isLoading) return <LoadingSpinner fullPage />
+  // Derive visible list — never stored in state; filteredTotal computed here
+  // to avoid running filterClasses twice
+  const { items: visibleClasses, totalPages, currentPage, filteredTotal } = useMemo(() => {
+    if (!classes) return { items: [], totalPages: 1, currentPage: 1, filteredTotal: 0 }
+    const filtered = filterClasses(classes, filters)
+    const sorted   = sortClasses(filtered, filters.sort)
+    return { ...paginate(sorted, page, PAGE_SIZE), filteredTotal: filtered.length }
+  }, [classes, filters, page])
 
-  if (isError) {
+  // ── Loading / error states ────────────────────────────────────────────────
+
+  if (isLoading) {
     return (
-      <ErrorMessage
-        message="Could not load classes. Please check your connection."
-        variant="block"
-        onRetry={() => refetch()}
-      />
+      <main className="container py-4">
+        <LoadingSpinner size="lg" label="Loading classes…" />
+      </main>
     )
   }
 
+  if (isError) {
+    return (
+      <main className="container py-4">
+        <ErrorMessage
+          message="Could not load classes. Please check your connection."
+          variant="block"
+          onRetry={() => refetch()}
+        />
+      </main>
+    )
+  }
+
+  const totalClasses = classes?.length ?? 0
+
   return (
-    <>
+    <main className="container py-4">
       <h1 className="mb-4">Classes</h1>
 
-      {/* Search bar — TODO: add type/level/day filter dropdowns in next task */}
-      <div className="mb-4" style={{ maxWidth: 480 }}>
-        <SearchBar
-          value={search}
-          onChange={handleSearch}
-          label="Search classes"
-          placeholder="Search by title, instructor or type…"
-        />
+      {/* ── Filter bar ──────────────────────────────────────────────────── */}
+      <div className="row g-3 mb-4" role="search" aria-label="Filter classes">
+
+        {/* Search — full width on mobile, wider on large screens */}
+        <div className="col-12 col-lg-4">
+          <SearchBar
+            value={filters.search}
+            onChange={(v) => setFilter('search', v)}
+            label="Search classes"
+            placeholder="Search by title, instructor or type…"
+          />
+        </div>
+
+        {/* Type */}
+        <div className="col-6 col-md-3 col-lg">
+          <label htmlFor="filter-type" className="form-label">Type</label>
+          <select
+            id="filter-type"
+            className="form-select"
+            value={filters.type}
+            onChange={(e) => setFilter('type', e.target.value as ClassType | '')}
+          >
+            <option value="">All types</option>
+            {CLASS_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+
+        {/* Level */}
+        <div className="col-6 col-md-3 col-lg">
+          <label htmlFor="filter-level" className="form-label">Level</label>
+          <select
+            id="filter-level"
+            className="form-select"
+            value={filters.level}
+            onChange={(e) => setFilter('level', e.target.value as ClassLevel | '')}
+          >
+            <option value="">All levels</option>
+            {CLASS_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </div>
+
+        {/* Day */}
+        <div className="col-6 col-md-3 col-lg">
+          <label htmlFor="filter-day" className="form-label">Day</label>
+          <select
+            id="filter-day"
+            className="form-select"
+            value={filters.day}
+            onChange={(e) => setFilter('day', e.target.value as Day | '')}
+          >
+            <option value="">All days</option>
+            {CLASS_DAYS.map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </div>
+
+        {/* Sort */}
+        <div className="col-6 col-md-3 col-lg">
+          <label htmlFor="filter-sort" className="form-label">Sort by</label>
+          <select
+            id="filter-sort"
+            className="form-select"
+            value={filters.sort}
+            onChange={(e) => setFilter('sort', e.target.value as SortKey)}
+          >
+            <option value="time">Day &amp; time</option>
+            <option value="title">Title A–Z</option>
+            <option value="spotsLeft">Most spots left</option>
+          </select>
+        </div>
+
+        {/* Clear filters — only shown when at least one filter is active */}
+        {isFiltered && (
+          <div className="col-12 col-md-auto d-flex align-items-end">
+            <button
+              type="button"
+              className="btn btn-outline-secondary w-100 w-md-auto"
+              onClick={clearFilters}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
       </div>
 
-      {paginated.length === 0 ? (
+      {/* Visually hidden h2 bridges h1 → h3 (ClassCard titles) so the
+          heading outline is sequential and Lighthouse passes. */}
+      <h2 className="visually-hidden">Class results</h2>
+
+      {/* ── Results count (aria-live so screen readers hear updates) ──────── */}
+      <div ref={listTopRef}>
+        <p className="text-muted small mb-3" aria-live="polite" aria-atomic="true">
+          {totalClasses === 0
+            ? 'No classes available.'
+            : `Showing ${visibleClasses.length} of ${filteredTotal} class${filteredTotal !== 1 ? 'es' : ''}`}
+        </p>
+      </div>
+
+      {/* ── Empty states ─────────────────────────────────────────────────── */}
+      {totalClasses === 0 && (
         <EmptyState
-          title="No classes found"
-          message="Try a different search term."
-          actionLabel="Clear search"
-          onAction={() => handleSearch('')}
+          title="No classes available"
+          message="There are no fitness classes scheduled at the moment. Check back soon!"
         />
-      ) : (
+      )}
+
+      {totalClasses > 0 && filteredTotal === 0 && (
+        <EmptyState
+          title="No classes match your filters"
+          message="Try adjusting or clearing your filters to see more classes."
+          actionLabel="Clear filters"
+          onAction={clearFilters}
+        />
+      )}
+
+      {/* ── Class grid ───────────────────────────────────────────────────── */}
+      {filteredTotal > 0 && (
         <>
-          {/* TODO: swap .grid-cards for row/col when adding filter sidebar */}
-          <div className="grid-cards mb-4">
-            {paginated.map((c) => (
-              <ClassCard key={c.id} gymClass={c} />
+          <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+            {visibleClasses.map((c) => (
+              <div key={c.id} className="col">
+                <ClassCard gymClass={c} />
+              </div>
             ))}
           </div>
 
           <Pagination
-            currentPage={page}
+            currentPage={currentPage}
             totalPages={totalPages}
-            onPageChange={setPage}
+            onPageChange={handlePageChange}
           />
         </>
       )}
-    </>
+    </main>
   )
 }
