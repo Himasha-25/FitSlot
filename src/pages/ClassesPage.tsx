@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useClasses } from '../hooks/useClasses'
 import { ClassCard } from '../components/ClassCard'
 import { SearchBar } from '../components/SearchBar'
@@ -34,7 +35,18 @@ const DEFAULT_FILTERS: FilterState = {
 export default function ClassesPage() {
   const { data: classes, isLoading, isError, refetch } = useClasses()
 
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
+  // Read ?type= from the URL once as the initial filter value.
+  // useSearchParams is called unconditionally (Rules of Hooks), but the value
+  // is only consumed inside the useState initializer so it never causes a loop.
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState<FilterState>(() => {
+    const rawType = searchParams.get('type') ?? ''
+    // Validate against known types; ignore anything not in the list
+    const initialType = (CLASS_TYPES as readonly string[]).includes(rawType)
+      ? (rawType as ClassType)
+      : ''
+    return { ...DEFAULT_FILTERS, type: initialType }
+  })
   const [page, setPage] = useState(1)
 
   // Ref to the top of the list — scrolled to on page change
