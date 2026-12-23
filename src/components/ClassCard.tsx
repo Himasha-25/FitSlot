@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { FitnessClass } from '../types'
 import { StatusBadge } from './ui/StatusBadge'
+import { CapacityBar } from './CapacityBar'
 import { formatTime } from '../utils'
 
 export interface ClassCardProps {
@@ -60,6 +61,9 @@ export function ClassCard({ gymClass, actions }: ClassCardProps) {
             {location}
           </li>
         </ul>
+
+        {/* Slim capacity bar above the spots text */}
+        <CapacityBar enrolled={enrolled} capacity={capacity} showLabel={false} size="sm" />
 
         {/* Spots row — StatusBadge + numeric count */}
         <div className="d-flex align-items-center gap-2 mt-auto">
