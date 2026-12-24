@@ -104,7 +104,7 @@ export function Modal({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className={['modal-dialog modal-dialog-centered modal-dialog-scrollable', sizeClass]
+          className={['modal-dialog modal-dialog-centered', sizeClass]
             .filter(Boolean)
             .join(' ')}
         >

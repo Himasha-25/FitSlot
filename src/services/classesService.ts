@@ -2,6 +2,7 @@ import type { FitnessClass } from '../types'
 import { delay } from '../utils'
 import { API_URLS } from './config'
 import { ClassFullError, ClassNotFoundError } from './bookingErrors'
+import { useBookingStore } from '../store/bookingStore'
 
 // In-memory store so CRUD mutations survive within a session
 // (resets on page refresh — intentional for a demo app)
@@ -50,7 +51,12 @@ export const classesService = {
   async remove(id: string): Promise<void> {
     const all = await getAll()
     await delay()
+    const index = all.findIndex((c) => c.id === id)
+    if (index === -1) throw new ClassNotFoundError(id)
     cache = all.filter((c) => c.id !== id)
+    // Remove any member bookings for this class so My Bookings and Home stats
+    // never reference a class that no longer exists
+    useBookingStore.getState().cancel(id)
   },
 
   /** Increment enrolled count when a member books */

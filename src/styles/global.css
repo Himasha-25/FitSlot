@@ -96,8 +96,11 @@
   box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.25);
 }
 /* buttons */
-.btn:focus-visible {
+.btn:focus-visible,
+.btn:focus {
   box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.35);
+  outline: 2px solid #C2410C;
+  outline-offset: 2px;
 }
 /* pagination links */
 .page-link:focus {
@@ -244,4 +247,14 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+}
+
+/* ── Admin table wrapper ── */
+/* table-responsive-lg (used in AdminClassesPage) applies overflow-x:auto only
+   below 992px. Above 992px Bootstrap sets no overflow at all, so the browser
+   uses the default (visible) and no inner vertical scrollbar appears.
+   We add a small padding so the orange focus rings on Edit/Delete buttons
+   are not clipped by the overflow-x:auto boundary at 768–991px. */
+.table-responsive-lg {
+  padding-bottom: 4px;
 }

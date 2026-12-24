@@ -63,15 +63,16 @@ export function useUpdateClass() {
 /** Admin: delete a class */
 export function useDeleteClass() {
   const queryClient = useQueryClient()
-  const addToast = useUIStore((s) => s.addToast)
 
   return useMutation({
     mutationFn: (id: string) => classesService.remove(id),
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: classKeys.all })
-      addToast('Class deleted', 'success')
+      queryClient.invalidateQueries({ queryKey: classKeys.detail(id) })
+      // Booking store cleanup happens in classesService.remove;
+      // invalidate the my-bookings key so any TanStack Query consumers update
+      queryClient.invalidateQueries({ queryKey: ['my-bookings'] })
     },
-    onError: (err: Error) => addToast(err.message, 'error'),
   })
 }
 
