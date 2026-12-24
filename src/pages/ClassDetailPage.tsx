@@ -1,21 +1,20 @@
-import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useClass } from '../hooks/useClasses'
-import { useAuth } from '../hooks/useAuth'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { CapacityBar } from '../components/CapacityBar'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { BookingActions } from '../components/BookingActions'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ClassNotFoundError } from '../services/bookingErrors'
 import { formatTime } from '../utils'
 
 const FALLBACK_IMG = 'https://placehold.co/800x450?text=FitSlot'
 
 export default function ClassDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const location = useLocation()
   const navigate = useNavigate()
-  const { user } = useAuth()
 
   const { data: gymClass, isLoading, isError, error, refetch } = useClass(id ?? '')
 
@@ -35,9 +34,9 @@ export default function ClassDetailPage() {
 
   if (isLoading) return <LoadingSpinner label="Loading class details…" />
 
-  // "not found" error from classesService.getById throws `Class ${id} not found`
+  // Use instanceof check against typed error — avoids fragile string matching
   if (isError || !gymClass) {
-    const isNotFound = error instanceof Error && error.message.includes('not found')
+    const isNotFound = error instanceof ClassNotFoundError
     if (isNotFound || !gymClass) {
       return (
         <div className="py-5 text-center">
@@ -150,19 +149,9 @@ export default function ClassDetailPage() {
             <p className="mb-0">{description}</p>
           </div>
 
-          {/* Actions — Book / Cancel button will be added here in the next task */}
+          {/* Booking actions — guest prompt, book, cancel, full state */}
           <div className="pt-2">
-            {user ? null : (
-              <p className="small text-muted mb-0">
-                <Link
-                  to="/login"
-                  state={{ from: location }}
-                  className="fw-semibold"
-                >
-                  Log in to book this class
-                </Link>
-              </p>
-            )}
+            <BookingActions gymClass={gymClass} />
           </div>
 
         </div>

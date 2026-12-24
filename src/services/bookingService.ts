@@ -1,4 +1,5 @@
 import { classesService } from './classesService'
+import { AlreadyBookedError, NoBookingError } from './bookingErrors'
 import { useBookingStore } from '../store/bookingStore'
 
 // Reads/writes the Zustand booking store directly — no server round-trip needed
@@ -9,10 +10,10 @@ export const bookingService = {
     const { bookedIds, book } = useBookingStore.getState()
 
     if (bookedIds.includes(classId)) {
-      throw new Error('You have already booked this class')
+      throw new AlreadyBookedError()
     }
 
-    // Validates capacity before mutating enrolled count
+    // incrementEnrolled throws ClassNotFoundError or ClassFullError if applicable
     await classesService.incrementEnrolled(classId)
     book(classId)
   },
@@ -21,7 +22,7 @@ export const bookingService = {
     const { bookedIds, cancel } = useBookingStore.getState()
 
     if (!bookedIds.includes(classId)) {
-      throw new Error('No booking found for this class')
+      throw new NoBookingError()
     }
 
     await classesService.decrementEnrolled(classId)
