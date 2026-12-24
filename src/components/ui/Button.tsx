@@ -1,30 +1,35 @@
+import { forwardRef } from 'react'
 import type { ButtonHTMLAttributes } from 'react'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost'
+  variant?: 'primary' | 'secondary' | 'danger' | 'outline-danger' | 'ghost'
   size?: 'sm' | 'md'
   loading?: boolean
   fullWidth?: boolean
 }
 
 const VARIANT_CLASS: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary:   'btn-primary',
-  secondary: 'btn-outline-secondary',
-  danger:    'btn-danger',
-  ghost:     'btn-link',
+  primary:          'btn-primary',
+  secondary:        'btn-outline-secondary',
+  danger:           'btn-danger',
+  'outline-danger': 'btn-outline-danger',
+  ghost:            'btn-link',
 }
 
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  loading = false,
-  fullWidth = false,
-  disabled,
-  children,
-  className = '',
-  type = 'button',
-  ...rest
-}: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = 'primary',
+    size = 'md',
+    loading = false,
+    fullWidth = false,
+    disabled,
+    children,
+    className = '',
+    type = 'button',
+    ...rest
+  },
+  ref,
+) {
   const classes = [
     'btn',
     VARIANT_CLASS[variant],
@@ -37,6 +42,7 @@ export function Button({
 
   return (
     <button
+      ref={ref}
       type={type}
       className={classes}
       disabled={disabled || loading}
@@ -52,4 +58,4 @@ export function Button({
       {children}
     </button>
   )
-}
+})

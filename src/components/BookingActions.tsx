@@ -132,14 +132,13 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
       )}
 
       {status === 'booked' && (
-        <div className="d-flex align-items-center gap-3 flex-wrap">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <span className="badge text-bg-success fs-6 px-3 py-2">
             <i className="bi bi-check-circle me-1" aria-hidden="true" />
             You&apos;re booked
           </span>
           <Button
-            variant="danger"
-            className="btn-outline-danger"
+            variant="outline-danger"
             loading={cancelMutation.isPending}
             disabled={isPending}
             onClick={handleCancel}
