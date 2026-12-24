@@ -48,6 +48,36 @@
   --bs-btn-disabled-bg: transparent;
 }
 
+/* ── btn-danger / btn-outline-danger: darker red for 4.5:1 contrast ── */
+/* Bootstrap's default #dc3545 on white = 4.6:1 — passes, but only just.
+   #B02A37 on white = 5.9:1 — comfortably passes and looks intentional. */
+.btn-danger {
+  --bs-btn-bg: #B02A37;
+  --bs-btn-border-color: #B02A37;
+  --bs-btn-hover-bg: #8C1F2A;
+  --bs-btn-hover-border-color: #8C1F2A;
+  --bs-btn-active-bg: #6E1720;
+  --bs-btn-active-border-color: #6E1720;
+  --bs-btn-disabled-bg: #B02A37;
+  --bs-btn-disabled-border-color: #B02A37;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-color: #fff;
+}
+.btn-outline-danger {
+  --bs-btn-color: #B02A37;
+  --bs-btn-border-color: #B02A37;
+  --bs-btn-hover-bg: #B02A37;
+  --bs-btn-hover-border-color: #B02A37;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #8C1F2A;
+  --bs-btn-active-border-color: #8C1F2A;
+  --bs-btn-active-color: #fff;
+  --bs-btn-disabled-color: #B02A37;
+  --bs-btn-disabled-border-color: #B02A37;
+  --bs-btn-disabled-bg: transparent;
+}
+
 /* ── Pagination: orange theme ── */
 .pagination {
   --bs-pagination-color: #C2410C;
@@ -110,7 +140,19 @@
 .badge.text-bg-warning {
   color: #0F172A !important;
 }
-/* text-bg-danger (#dc3545 bg, white text) → 4.6:1 — passes; no change needed. */
+/* text-bg-danger (#B02A37 bg, white text) → 5.9:1 — passes. */
+/* Also fix alert-danger text and invalid-feedback for 4.5:1 */
+.alert-danger {
+  --bs-alert-color: #6E1720;
+  --bs-alert-border-color: #f5c2c7;
+  --bs-alert-bg: #f8d7da;
+}
+/* Bootstrap's .invalid-feedback uses #dc3545 (~4.6:1 on white — passes,
+   but we align it with our darker red for consistency) */
+.invalid-feedback,
+.was-validated .form-control:invalid ~ .invalid-feedback {
+  color: #B02A37;
+}
 
 /* ── Hide native browser search-cancel button ── */
 /* type="search" renders a native ✕ in Chrome/Safari; we provide our own. */

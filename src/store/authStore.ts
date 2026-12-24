@@ -10,12 +10,16 @@ interface AuthStore {
   isAuthenticated: () => boolean
 }
 
-/*
- * Storage choice: localStorage via zustand/persist.
- * Trade-off: localStorage is accessible to any JS on the page (XSS risk).
- * For a real app, prefer httpOnly cookies for the token.
- * Here it's acceptable because the token is fake and carries no real privilege.
+/**
+ * Pure read — safe to call during render.
+ * Returns true only if a user exists AND their token has not expired.
+ * Does NOT call set() or produce any side effects.
  */
+export function isSessionValid(user: AuthUser | null): boolean {
+  if (!user) return false
+  return !isTokenExpired(user.expiresAt)
+}
+
 export const useAuthStore = create<AuthStore>()(
   persist(
     (set, get) => ({
@@ -25,11 +29,16 @@ export const useAuthStore = create<AuthStore>()(
 
       logout: () => set({ user: null }),
 
+      /**
+       * isAuthenticated() calls set() when the token has expired.
+       * ONLY call this inside event handlers, mutation callbacks, or effects —
+       * never during render. Use isSessionValid(user) for render-time checks.
+       */
       isAuthenticated: () => {
         const { user } = get()
         if (!user) return false
         if (isTokenExpired(user.expiresAt)) {
-          set({ user: null }) // auto-clear expired session
+          set({ user: null }) // side effect: clears expired session
           return false
         }
         return true

@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { authService } from '../services/authService'
-import { useAuthStore } from '../store/authStore'
+import { useAuthStore, isSessionValid } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { useBookingStore } from '../store/bookingStore'
 
@@ -31,6 +33,38 @@ export function useLogin() {
 export function useAuth() {
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
+  // isAuthenticated kept for event-handler / effect use only (has side effects)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  return { user, logout, isAuthenticated }
+  return { user, logout, isAuthenticated, isSessionValid: () => isSessionValid(user) }
+}
+
+/**
+ * Watches the token expiry and logs the user out + redirects when it expires.
+ * Must be called once at the app shell level (Layout) — not in every component.
+ * Runs the side effect in useEffect, never during render.
+ */
+export function useAutoLogout() {
+  const user = useAuthStore((s) => s.user)
+  const logout = useAuthStore((s) => s.logout)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!user) return
+
+    const msUntilExpiry = user.expiresAt - Date.now()
+    if (msUntilExpiry <= 0) {
+      // Already expired on mount — log out immediately (in effect, not render)
+      logout()
+      navigate('/login', { replace: true })
+      return
+    }
+
+    // Schedule logout for when the token actually expires
+    const id = setTimeout(() => {
+      logout()
+      navigate('/login', { replace: true })
+    }, msUntilExpiry)
+
+    return () => clearTimeout(id)
+  }, [user, logout, navigate])
 }

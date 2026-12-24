@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useAuthStore } from '../store/authStore'
+import { useAuthStore, isSessionValid } from '../store/authStore'
 import type { UserRole } from '../types'
 
 interface Props {
@@ -7,13 +7,11 @@ interface Props {
 }
 
 export default function ProtectedRoute({ allowedRoles }: Props) {
-  // Selectors keep re-renders scoped: only re-renders when user or isAuthenticated changes
   const user = useAuthStore((s) => s.user)
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const location = useLocation()
 
-  if (!isAuthenticated()) {
-    // Preserve the attempted URL so LoginPage can redirect back after login
+  // isSessionValid is a pure read — safe to call during render
+  if (!isSessionValid(user)) {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
 

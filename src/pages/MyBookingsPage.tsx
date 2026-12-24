@@ -182,7 +182,7 @@ export default function MyBookingsPage() {
 
       {/* Single ConfirmDialog instance — controlled by classToCancel */}
       <ConfirmDialog
-        show={classToCancel !== null}
+        open={classToCancel !== null}
         title="Cancel your booking?"
         message={
           classToCancel
@@ -191,6 +191,7 @@ export default function MyBookingsPage() {
         }
         confirmLabel="Yes, cancel booking"
         cancelLabel="Keep booking"
+        variant="danger"
         loading={cancelMutation.isPending}
         onConfirm={handleConfirmCancel}
         onCancel={closeDialog}

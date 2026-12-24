@@ -1,13 +1,15 @@
-import { useState, useEffect, useId } from 'react'
+import { useState, useEffect, useId, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { FitnessClass } from '../types'
 import { useAuthStore } from '../store/authStore'
+import { isSessionValid } from '../store/authStore'
 import { useMyBookings } from '../hooks/useMyBookings'
 import { useBookClass, useCancelBooking } from '../hooks/useBooking'
 import { useQueryClient } from '@tanstack/react-query'
 import { classKeys } from '../hooks/useClasses'
 import { getBookingState } from '../utils/bookingRules'
 import { Button } from './ui/Button'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 import { AlreadyBookedError, ClassFullError, ClassNotFoundError } from '../services/bookingErrors'
 import { formatTime } from '../utils'
 
@@ -28,21 +30,25 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
 
   // Read auth state with a selector — avoids re-renders on unrelated store changes
   const user = useAuthStore((s) => s.user)
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   const { isBooked } = useMyBookings()
   const bookMutation = useBookClass()
   const cancelMutation = useCancelBooking()
 
   const [feedback, setFeedback] = useState<Feedback | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+
+  // Ref to the Cancel button so focus returns to it if the dialog is dismissed
+  const cancelBtnRef = useRef<HTMLButtonElement>(null)
 
   // Clear feedback when the user navigates to a different class
   useEffect(() => {
     setFeedback(null)
+    setConfirmOpen(false)
   }, [gymClass.id])
 
-  // Treat an expired token as logged out
-  const effectiveUser = isAuthenticated() ? user : null
+  // isSessionValid is a pure read — safe to call during render (no set() side effects)
+  const effectiveUser = isSessionValid(user) ? user : null
   const { status, reason } = getBookingState({
     user: effectiveUser,
     gymClass,
@@ -68,12 +74,13 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
   }
 
   function handleCancel() {
-    // TODO: confirmation dialog will be added here in a later task
     cancelMutation.mutate(gymClass.id, {
       onSuccess: () => {
+        setConfirmOpen(false)
         setFeedback({ kind: 'success', message: 'Your booking has been cancelled.' })
       },
       onError: (err) => {
+        setConfirmOpen(false)
         if (err instanceof ClassNotFoundError) {
           queryClient.invalidateQueries({ queryKey: classKeys.detail(gymClass.id) })
         }
@@ -138,13 +145,27 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
             You&apos;re booked
           </span>
           <Button
+            ref={cancelBtnRef}
             variant="outline-danger"
             loading={cancelMutation.isPending}
             disabled={isPending}
-            onClick={handleCancel}
+            onClick={() => setConfirmOpen(true)}
           >
             Cancel booking
           </Button>
+
+          {/* Confirm dialog — local state, not Zustand */}
+          <ConfirmDialog
+            open={confirmOpen}
+            title="Cancel your booking?"
+            message={`You will give up your spot in ${gymClass.title} on ${gymClass.day} at ${formatTime(gymClass.startTime)}.`}
+            confirmLabel="Yes, cancel booking"
+            cancelLabel="Keep booking"
+            variant="danger"
+            loading={cancelMutation.isPending}
+            onConfirm={handleCancel}
+            onCancel={() => setConfirmOpen(false)}
+          />
         </div>
       )}
 
