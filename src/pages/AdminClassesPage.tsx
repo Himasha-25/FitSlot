@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useClasses, useDeleteClass } from '../hooks/useClasses'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -27,6 +27,20 @@ export default function AdminClassesPage() {
   useDocumentTitle('Manage classes | FitSlot')
 
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // Read the success notice passed via navigation state once, then clear it
+  // so a page refresh does not re-show it.
+  const [notice] = useState<string | null>(
+    () => (location.state as { notice?: string } | null)?.notice ?? null,
+  )
+  useEffect(() => {
+    if (notice) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  // Run once on mount only
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const { data: allClasses, isLoading, isError, refetch } = useClasses()
   const deleteMutation = useDeleteClass()
@@ -123,6 +137,13 @@ export default function AdminClassesPage() {
   return (
     <>
       <h1 ref={h1Ref} tabIndex={-1} className="mb-3">Manage classes</h1>
+
+      {/* Navigation-state success notice from create/edit pages */}
+      {notice && (
+        <div className="alert alert-success" role="status">
+          {notice}
+        </div>
+      )}
 
       {/* Inline feedback alert */}
       {feedback && (

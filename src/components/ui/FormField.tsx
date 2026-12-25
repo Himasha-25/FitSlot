@@ -1,25 +1,37 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
+import React, {
+  forwardRef,
+  type InputHTMLAttributes,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  type ReactNode,
+} from 'react'
 
-export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+type BaseProps = {
   id: string
   label: string
   error?: string
   hint?: string
-  /** When children are provided they replace the default <input> — use for
-   *  custom controls (e.g. password + show/hide toggle). RHF register spread
-   *  still works on the child element directly. */
+  required?: boolean
   children?: ReactNode
-  /** Pass 'select' to render a <select> instead of <input> */
-  as?: 'input' | 'select'
+  className?: string
 }
 
+type AsInput    = BaseProps & InputHTMLAttributes<HTMLInputElement>    & { as?: 'input' }
+type AsSelect   = BaseProps & SelectHTMLAttributes<HTMLSelectElement>  & { as: 'select' }
+type AsTextarea = BaseProps & TextareaHTMLAttributes<HTMLTextAreaElement> & { as: 'textarea' }
+
+export type FormFieldProps = AsInput | AsSelect | AsTextarea
+
 /**
- * forwardRef lets React Hook Form's register() attach its ref when FormField
- * is used without children (the common case).
+ * forwardRef lets React Hook Form's register() attach its ref.
+ * Supports input (default), select, and textarea via the `as` prop.
  */
-export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
+export const FormField = forwardRef<
+  HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+  FormFieldProps
+>(
   function FormField(
-    { id, label, error, hint, required, children, className = '', as: Tag = 'input', ...inputProps },
+    { id, label, error, hint, required, children, className = '', as: Tag = 'input', ...rest },
     ref,
   ) {
     const errorId = `${id}-error`
@@ -27,12 +39,48 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
     const describedBy =
       [error ? errorId : '', hint ? hintId : ''].filter(Boolean).join(' ') || undefined
 
-    const inputClass = [
+    const controlClass = [
       Tag === 'select' ? 'form-select' : 'form-control',
       error ? 'is-invalid' : '',
     ]
       .filter(Boolean)
       .join(' ')
+
+    function renderControl() {
+      if (children) return children
+      const shared = {
+        id,
+        required,
+        className: controlClass,
+        'aria-describedby': describedBy,
+        'aria-invalid': error ? (true as const) : undefined,
+      }
+      if (Tag === 'select') {
+        return (
+          <select
+            ref={ref as React.Ref<HTMLSelectElement>}
+            {...shared}
+            {...(rest as SelectHTMLAttributes<HTMLSelectElement>)}
+          />
+        )
+      }
+      if (Tag === 'textarea') {
+        return (
+          <textarea
+            ref={ref as React.Ref<HTMLTextAreaElement>}
+            {...shared}
+            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+          />
+        )
+      }
+      return (
+        <input
+          ref={ref as React.Ref<HTMLInputElement>}
+          {...shared}
+          {...(rest as InputHTMLAttributes<HTMLInputElement>)}
+        />
+      )
+    }
 
     return (
       <div className={`mb-3 ${className}`.trim()}>
@@ -53,17 +101,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           </div>
         )}
 
-        {children ?? (
-          <input
-            ref={ref}
-            id={id}
-            required={required}
-            className={inputClass}
-            aria-describedby={describedBy}
-            aria-invalid={error ? true : undefined}
-            {...inputProps}
-          />
-        )}
+        {renderControl()}
 
         {error && (
           <div id={errorId} className="invalid-feedback d-block" role="alert">
