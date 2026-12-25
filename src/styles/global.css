@@ -130,6 +130,12 @@
 .text-secondary {
   color: #4B5563 !important;
 }
+/* form-text (hint text): Bootstrap default is ~3.9:1 on #F8FAFC — fails AA.
+   #4B5563 gives ~6.1:1. */
+.form-text {
+  color: #4B5563 !important;
+  font-size: 0.875rem;
+}
 
 /* ── Badge contrast fixes ── */
 /* Bootstrap's text-bg-success uses #198754 bg with white text → 3.0:1 — fails.

@@ -63,11 +63,13 @@ export function ClassForm({
   const submitDisabled = !isValid || isSubmitting || (isEditMode && !isDirty)
   const submitHint = isSubmitting
     ? null
-    : !isValid
-      ? 'Fix the highlighted fields to continue'
-      : isEditMode && !isDirty
-        ? 'Change something to enable saving'
-        : null
+    : !isEditMode && !isDirty
+      ? 'Fill in all required fields to continue'
+      : !isValid
+        ? 'Fix the highlighted fields to continue'
+        : isEditMode && !isDirty
+          ? 'Change something to enable saving'
+          : null
 
   function handleCancel() {
     if (isDirty) {
@@ -82,7 +84,7 @@ export function ClassForm({
       <form onSubmit={handleSubmit(onSubmit)} noValidate autoComplete="off">
         <div className="row g-3">
 
-          {/* Title */}
+          {/* Row 1: Title | Instructor */}
           <div className="col-12 col-md-6">
             <FormField
               id="title"
@@ -92,8 +94,6 @@ export function ClassForm({
               {...register('title')}
             />
           </div>
-
-          {/* Instructor */}
           <div className="col-12 col-md-6">
             <FormField
               id="instructor"
@@ -104,8 +104,8 @@ export function ClassForm({
             />
           </div>
 
-          {/* Type */}
-          <div className="col-12 col-md-6">
+          {/* Row 2: Type | Level | Day */}
+          <div className="col-12 col-md-4">
             <FormField
               as="select"
               id="type"
@@ -114,15 +114,13 @@ export function ClassForm({
               error={errors.type?.message}
               {...register('type')}
             >
-              <option value="">Select a type…</option>
+              <option value="" disabled>Select a type…</option>
               {CLASS_TYPES.map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
             </FormField>
           </div>
-
-          {/* Level */}
-          <div className="col-12 col-md-6">
+          <div className="col-12 col-md-4">
             <FormField
               as="select"
               id="level"
@@ -131,15 +129,13 @@ export function ClassForm({
               error={errors.level?.message}
               {...register('level')}
             >
-              <option value="">Select a level…</option>
+              <option value="" disabled>Select a level…</option>
               {CLASS_LEVELS.map((l) => (
                 <option key={l} value={l}>{l}</option>
               ))}
             </FormField>
           </div>
-
-          {/* Day */}
-          <div className="col-12 col-md-6">
+          <div className="col-12 col-md-4">
             <FormField
               as="select"
               id="day"
@@ -148,28 +144,26 @@ export function ClassForm({
               error={errors.day?.message}
               {...register('day')}
             >
-              <option value="">Select a day…</option>
+              <option value="" disabled>Select a day…</option>
               {CLASS_DAYS.map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
             </FormField>
           </div>
 
-          {/* Start time */}
-          <div className="col-12 col-md-6">
+          {/* Row 3: Start time | Duration | Capacity */}
+          <div className="col-12 col-md-4">
             <FormField
               id="startTime"
               label="Start time"
               type="time"
               required
-              hint="24-hour format, e.g. 07:00"
+              hint="Choose the start time"
               error={errors.startTime?.message}
               {...register('startTime')}
             />
           </div>
-
-          {/* Duration */}
-          <div className="col-12 col-md-6">
+          <div className="col-12 col-md-4">
             <FormField
               id="durationMinutes"
               label="Duration (minutes)"
@@ -183,9 +177,7 @@ export function ClassForm({
               {...register('durationMinutes')}
             />
           </div>
-
-          {/* Capacity */}
-          <div className="col-12 col-md-6">
+          <div className="col-12 col-md-4">
             <FormField
               id="capacity"
               label="Capacity"
@@ -200,7 +192,7 @@ export function ClassForm({
             />
           </div>
 
-          {/* Location */}
+          {/* Row 4: Location | Image URL */}
           <div className="col-12 col-md-6">
             <FormField
               id="location"
@@ -210,9 +202,7 @@ export function ClassForm({
               {...register('location')}
             />
           </div>
-
-          {/* Image URL */}
-          <div className="col-12">
+          <div className="col-12 col-md-6">
             <FormField
               id="imageUrl"
               label="Image URL"
@@ -224,7 +214,6 @@ export function ClassForm({
                 onChange: () => setPreviewError(false),
               })}
             />
-            {/* Live image preview — hidden when URL is blank, invalid, or fails */}
             {imageUrl && !previewError && (
               <img
                 src={imageUrl}
@@ -236,7 +225,7 @@ export function ClassForm({
             )}
           </div>
 
-          {/* Description */}
+          {/* Row 5: Description */}
           <div className="col-12">
             <FormField
               as="textarea"
@@ -279,12 +268,10 @@ export function ClassForm({
             Cancel
           </Button>
 
-          {/* Hint explaining why submit is disabled — visible to all users */}
-          {submitHint && (
-            <span className="text-muted small" aria-live="polite">
-              {submitHint}
-            </span>
-          )}
+          {/* Hint explaining why submit is disabled — always in DOM for aria-live */}
+          <span className="text-muted small" aria-live="polite">
+            {submitHint ?? ''}
+          </span>
         </div>
       </form>
 

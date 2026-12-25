@@ -47,7 +47,6 @@ export const FormField = forwardRef<
       .join(' ')
 
     function renderControl() {
-      if (children) return children
       const shared = {
         id,
         required,
@@ -61,7 +60,9 @@ export const FormField = forwardRef<
             ref={ref as React.Ref<HTMLSelectElement>}
             {...shared}
             {...(rest as SelectHTMLAttributes<HTMLSelectElement>)}
-          />
+          >
+            {children}
+          </select>
         )
       }
       if (Tag === 'textarea') {
@@ -70,7 +71,9 @@ export const FormField = forwardRef<
             ref={ref as React.Ref<HTMLTextAreaElement>}
             {...shared}
             {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-          />
+          >
+            {children}
+          </textarea>
         )
       }
       return (
