@@ -30,7 +30,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    globals: true,
+    pool: 'vmForks',
     setupFiles: './src/tests/setup.ts',
   },
 })

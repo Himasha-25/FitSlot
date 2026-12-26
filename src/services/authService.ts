@@ -2,6 +2,9 @@ import type { User, AuthUser } from '../types'
 import { delay, generateFakeToken } from '../utils'
 import { API_URLS } from './config'
 
+const _raw = Number(import.meta.env.VITE_TOKEN_TTL_SECONDS)
+export const TOKEN_TTL_MS = (_raw > 0 ? _raw : 1800) * 1000
+
 async function fetchUsers(): Promise<User[]> {
   await delay(300)
   const res = await fetch(API_URLS.users)
@@ -17,7 +20,7 @@ export const authService = {
     )
     if (!user) throw new Error('Invalid email or password')
 
-    const { token, expiresAt } = generateFakeToken()
+    const { token, expiresAt } = generateFakeToken(TOKEN_TTL_MS)
     // Return AuthUser — password is intentionally excluded
     return { id: user.id, name: user.name, email: user.email, role: user.role, token, expiresAt }
   },

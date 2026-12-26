@@ -53,28 +53,23 @@ describe('ErrorBoundary', () => {
   it('resets and renders children again when "Try again" is clicked', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    let shouldThrow = true
-
     const { rerender } = renderInRouter(
       <ErrorBoundary>
-        <Bomb shouldThrow={shouldThrow} />
+        <Bomb shouldThrow={true} />
       </ErrorBoundary>,
     )
 
-    // Boundary is showing the fallback
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
-    // Stop the child from throwing, then click "Try again"
-    shouldThrow = false
-    fireEvent.click(screen.getByRole('button', { name: /try again/i }))
-
+    // Rerender with shouldThrow=false first, then click "Try again"
     rerender(
       <MemoryRouter>
         <ErrorBoundary>
-          <Bomb shouldThrow={shouldThrow} />
+          <Bomb shouldThrow={false} />
         </ErrorBoundary>
       </MemoryRouter>,
     )
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }))
 
     expect(screen.getByText('All good')).toBeInTheDocument()
     spy.mockRestore()

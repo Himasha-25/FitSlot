@@ -10,16 +10,12 @@ export function formatTime(time: string): string {
   return `${hour}:${String(m).padStart(2, '0')} ${period}`
 }
 
-/** Generate a fake token string + expiry 1 hour from now */
-export function generateFakeToken(): { token: string; expiresAt: number } {
-  const token = `fake-jwt-${Math.random().toString(36).slice(2)}`
-  const expiresAt = Date.now() + 60 * 60 * 1000 // 1 hour
-  return { token, expiresAt }
-}
+export { isTokenExpired, getMsUntilExpiry } from './session'
 
-/** Check if a stored session token is still valid */
-export function isTokenExpired(expiresAt: number): boolean {
-  return Date.now() > expiresAt
+/** Generate a fake token string + expiry `ttlMs` ms from now (default 1 h) */
+export function generateFakeToken(ttlMs = 60 * 60 * 1000): { token: string; expiresAt: number } {
+  const token = `fake-jwt-${Math.random().toString(36).slice(2)}`
+  return { token, expiresAt: Date.now() + ttlMs }
 }
 
 /** Capacity percentage for progress display */

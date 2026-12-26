@@ -5,6 +5,7 @@ import { authService } from '../services/authService'
 import { useAuthStore, isSessionValid } from '../store/authStore'
 import { useToastStore } from '../store/toastStore'
 import { useBookingStore } from '../store/bookingStore'
+import { isTokenExpired, getMsUntilExpiry } from '../utils'
 
 /** Login mutation — on success seeds Zustand auth + booking stores */
 export function useLogin() {
@@ -51,8 +52,8 @@ export function useAutoLogout() {
   useEffect(() => {
     if (!user) return
 
-    const msUntilExpiry = user.expiresAt - Date.now()
-    if (msUntilExpiry <= 0) {
+    const msUntilExpiry = getMsUntilExpiry(user.expiresAt, Date.now())
+    if (isTokenExpired(user.expiresAt, Date.now())) {
       // Already expired on mount — log out immediately (in effect, not render)
       logout()
       showToast({ variant: 'warning', message: 'Your session expired. Please log in again.' })

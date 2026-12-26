@@ -73,6 +73,10 @@ npm install
 | jamie@demo.com | demo123 | member |
 | admin@demo.com | admin123 | admin |
 
+## Testing token expiry
+
+Set `VITE_TOKEN_TTL_SECONDS=70` in a local `.env` file, log in, and within ~70 seconds you will see the session-expiry toast and be redirected to `/login` automatically. The 60-second warning banner appears at the 10-second mark.
+
 ## Styling approach
 
 - **Bootstrap 5 (CSS only)** — `bootstrap/dist/css/bootstrap.min.css` is imported in `main.tsx`. Bootstrap's JavaScript bundle is not loaded; the mobile navbar collapse is controlled by React state.

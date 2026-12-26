@@ -17,7 +17,7 @@ interface AuthStore {
  */
 export function isSessionValid(user: AuthUser | null): boolean {
   if (!user) return false
-  return !isTokenExpired(user.expiresAt)
+  return !isTokenExpired(user.expiresAt, Date.now())
 }
 
 export const useAuthStore = create<AuthStore>()(
@@ -37,7 +37,7 @@ export const useAuthStore = create<AuthStore>()(
       isAuthenticated: () => {
         const { user } = get()
         if (!user) return false
-        if (isTokenExpired(user.expiresAt)) {
+        if (isTokenExpired(user.expiresAt, Date.now())) {
           set({ user: null }) // side effect: clears expired session
           return false
         }
