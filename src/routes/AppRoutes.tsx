@@ -1,51 +1,51 @@
-import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Layout from '../components/Layout'
 import ProtectedRoute from './ProtectedRoute'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
-const HomePage           = lazy(() => import('../pages/HomePage'))
-const LoginPage          = lazy(() => import('../pages/LoginPage'))
-const ClassesPage        = lazy(() => import('../pages/ClassesPage'))
-const ClassDetailPage    = lazy(() => import('../pages/ClassDetailPage'))
-const MyBookingsPage     = lazy(() => import('../pages/MyBookingsPage'))
-const AdminClassesPage   = lazy(() => import('../pages/AdminClassesPage'))
-const AdminClassNewPage  = lazy(() => import('../pages/AdminClassNewPage'))
-const AdminClassEditPage = lazy(() => import('../pages/AdminClassEditPage'))
-const NotFoundPage       = lazy(() => import('../pages/NotFoundPage'))
-const ComponentsPage     = lazy(() => import('../pages/ComponentsPage'))
+// All page components are lazy-loaded with retry so a stale chunk after a
+// new deployment retries once before showing the error boundary fallback.
+const HomePage           = lazyWithRetry(() => import('../pages/HomePage'))
+const LoginPage          = lazyWithRetry(() => import('../pages/LoginPage'))
+const ClassesPage        = lazyWithRetry(() => import('../pages/ClassesPage'))
+const ClassDetailPage    = lazyWithRetry(() => import('../pages/ClassDetailPage'))
+const MyBookingsPage     = lazyWithRetry(() => import('../pages/MyBookingsPage'))
+const AdminClassesPage   = lazyWithRetry(() => import('../pages/AdminClassesPage'))
+const AdminClassNewPage  = lazyWithRetry(() => import('../pages/AdminClassNewPage'))
+const AdminClassEditPage = lazyWithRetry(() => import('../pages/AdminClassEditPage'))
+const NotFoundPage       = lazyWithRetry(() => import('../pages/NotFoundPage'))
+const ComponentsPage     = lazyWithRetry(() => import('../pages/ComponentsPage'))
 
 export default function AppRoutes() {
+  // <Suspense> and the route-level <ErrorBoundary> live inside Layout so the
+  // header and footer stay visible while a page chunk loads or if a page crashes.
   return (
-    // One Suspense boundary wraps all lazy pages — avoids per-route boilerplate
-    <Suspense fallback={<LoadingSpinner />}>
-      <Routes>
-        <Route element={<Layout />}>
-          {/* Public */}
-          <Route path="/"            element={<HomePage />} />
-          <Route path="/login"       element={<LoginPage />} />
-          <Route path="/classes"     element={<ClassesPage />} />
-          <Route path="/classes/:id" element={<ClassDetailPage />} />
+    <Routes>
+      <Route element={<Layout />}>
+        {/* Public */}
+        <Route path="/"            element={<HomePage />} />
+        <Route path="/login"       element={<LoginPage />} />
+        <Route path="/classes"     element={<ClassesPage />} />
+        <Route path="/classes/:id" element={<ClassDetailPage />} />
 
-          {/* Member-only */}
-          <Route element={<ProtectedRoute allowedRoles={['member']} />}>
-            <Route path="/my-bookings" element={<MyBookingsPage />} />
-          </Route>
-
-          {/* Admin-only */}
-          <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-            <Route path="/admin/classes"          element={<AdminClassesPage />} />
-            <Route path="/admin/classes/new"      element={<AdminClassNewPage />} />
-            <Route path="/admin/classes/:id/edit" element={<AdminClassEditPage />} />
-          </Route>
-
-          {/* Dev-only component showcase — remove before submission */}
-          <Route path="/components" element={<ComponentsPage />} />
-
-          {/* 404 */}
-          <Route path="*" element={<NotFoundPage />} />
+        {/* Member-only */}
+        <Route element={<ProtectedRoute allowedRoles={['member']} />}>
+          <Route path="/my-bookings" element={<MyBookingsPage />} />
         </Route>
-      </Routes>
-    </Suspense>
+
+        {/* Admin-only */}
+        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route path="/admin/classes"          element={<AdminClassesPage />} />
+          <Route path="/admin/classes/new"      element={<AdminClassNewPage />} />
+          <Route path="/admin/classes/:id/edit" element={<AdminClassEditPage />} />
+        </Route>
+
+        {/* Dev-only component showcase */}
+        <Route path="/components" element={<ComponentsPage />} />
+
+        {/* 404 */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }

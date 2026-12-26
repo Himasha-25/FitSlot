@@ -1,14 +1,16 @@
-import { Outlet } from 'react-router-dom'
+import { Suspense } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
 import RefreshBanner from './RefreshBanner'
 import { ToastContainer } from './ToastContainer'
+import { ErrorBoundary } from './ErrorBoundary'
+import LoadingSpinner from './ui/LoadingSpinner'
 import { useAutoLogout } from '../hooks/useAuth'
 
 export default function Layout() {
-  // Watches token expiry and logs out + redirects when it expires.
-  // Lives here (app shell) so it runs for every page without duplication.
   useAutoLogout()
+  const location = useLocation()
 
   return (
     <div className="d-flex flex-column min-vh-100">
@@ -18,9 +20,30 @@ export default function Layout() {
       </a>
       <RefreshBanner />
       <Header />
-      <main id="main-content" className="container py-4 flex-grow-1">
-        <Outlet />
-      </main>
+
+      {/*
+        Level 2 boundary: wraps only the page content so the header, nav and
+        footer keep working if a page crashes. resetKeys={[location.pathname]}
+        clears the error automatically when the user navigates to another route.
+      */}
+      <ErrorBoundary resetKeys={[location.pathname]}>
+        <Suspense
+          fallback={
+            <main
+              id="main-content"
+              className="container flex-grow-1 d-flex justify-content-center align-items-center"
+              style={{ minHeight: '50vh' }}
+            >
+              <LoadingSpinner size="lg" label="Loading page…" />
+            </main>
+          }
+        >
+          <main id="main-content" className="container py-4 flex-grow-1">
+            <Outlet />
+          </main>
+        </Suspense>
+      </ErrorBoundary>
+
       <Footer />
       {/* Rendered outside <Outlet /> so toasts survive route changes */}
       <ToastContainer />
