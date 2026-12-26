@@ -240,9 +240,6 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 }
 .hero-section {
   background: var(--hero-bg);
-  /* Bleed to the edges of the Layout container using negative margins */
-  margin-inline: calc(-1 * var(--bs-gutter-x, 1rem));
-  padding-inline: var(--bs-gutter-x, 1rem);
   border-radius: 0.75rem;
 }
 
