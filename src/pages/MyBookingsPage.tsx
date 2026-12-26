@@ -4,7 +4,6 @@ import { useClasses } from '../hooks/useClasses'
 import { useMyBookings } from '../hooks/useMyBookings'
 import { useCancelBooking } from '../hooks/useBooking'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useToast } from '../hooks/useToast'
 import { ClassCard } from '../components/ClassCard'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -12,7 +11,6 @@ import { ErrorMessage } from '../components/ui/ErrorMessage'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { Button } from '../components/ui/Button'
 import { getBookedClasses, minutesUntilClass } from '../utils/bookingList'
-import { ClassNotFoundError, NoBookingError } from '../services/bookingErrors'
 import { formatTime } from '../utils'
 import type { FitnessClass } from '../types'
 
@@ -20,7 +18,6 @@ export default function MyBookingsPage() {
   useDocumentTitle('My bookings | FitSlot')
 
   const navigate = useNavigate()
-  const { success, error } = useToast()
 
   const { data: allClasses, isLoading, isError, refetch } = useClasses()
   const { bookedIds } = useMyBookings()
@@ -61,20 +58,10 @@ export default function MyBookingsPage() {
 
   function handleConfirmCancel() {
     if (!classToCancel) return
-
-    const { id, title } = classToCancel
-
+    const { id } = classToCancel
     cancelMutation.mutate(id, {
-      onSuccess: () => {
-        closeDialog()
-        success(`Your booking for ${title} has been cancelled.`)
-      },
-      onError: (err) => {
-        closeDialog()
-        error(friendlyError(err))
-        // Refetch so the UI reflects the real server state
-        refetch()
-      },
+      onSuccess: () => closeDialog(),
+      onError:   () => { closeDialog(); refetch() },
     })
   }
 
@@ -181,10 +168,3 @@ function nextSessionLabel(cls: FitnessClass, now: Date): string {
   return `Next session: ${cls.day} ${formatTime(cls.startTime)}`
 }
 
-/** Maps typed service errors to user-friendly messages */
-function friendlyError(err: unknown): string {
-  if (err instanceof NoBookingError) return 'No booking was found to cancel. The page will refresh.'
-  if (err instanceof ClassNotFoundError) return 'This class could not be found. It may have been removed.'
-  if (err instanceof Error) return err.message
-  return 'Something went wrong. Please try again.'
-}
