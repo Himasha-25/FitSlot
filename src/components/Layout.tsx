@@ -6,10 +6,10 @@ import RefreshBanner from './RefreshBanner'
 import { ToastContainer } from './ToastContainer'
 import { ErrorBoundary } from './ErrorBoundary'
 import LoadingSpinner from './ui/LoadingSpinner'
-import { useAutoLogout } from '../hooks/useAuth'
+import { useSessionWatcher } from '../hooks/useSessionWatcher'
 
 export default function Layout() {
-  useAutoLogout()
+  useSessionWatcher()
   const location = useLocation()
 
   return (

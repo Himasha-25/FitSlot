@@ -1,11 +1,8 @@
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { authService } from '../services/authService'
 import { useAuthStore, isSessionValid } from '../store/authStore'
 import { useToastStore } from '../store/toastStore'
 import { useBookingStore } from '../store/bookingStore'
-import { isTokenExpired, getMsUntilExpiry } from '../utils'
 
 /** Login mutation — on success seeds Zustand auth + booking stores */
 export function useLogin() {
@@ -38,36 +35,5 @@ export function useAuth() {
   return { user, logout, isAuthenticated, isSessionValid: () => isSessionValid(user) }
 }
 
-/**
- * Watches the token expiry and logs the user out + redirects when it expires.
- * Must be called once at the app shell level (Layout) — not in every component.
- * Runs the side effect in useEffect, never during render.
- */
-export function useAutoLogout() {
-  const user      = useAuthStore((s) => s.user)
-  const logout    = useAuthStore((s) => s.logout)
-  const showToast = useToastStore((s) => s.showToast)
-  const navigate  = useNavigate()
-
-  useEffect(() => {
-    if (!user) return
-
-    const msUntilExpiry = getMsUntilExpiry(user.expiresAt, Date.now())
-    if (isTokenExpired(user.expiresAt, Date.now())) {
-      // Already expired on mount — log out immediately (in effect, not render)
-      logout()
-      showToast({ variant: 'warning', message: 'Your session expired. Please log in again.' })
-      navigate('/login', { replace: true })
-      return
-    }
-
-    // Schedule logout for when the token actually expires
-    const id = setTimeout(() => {
-      logout()
-      showToast({ variant: 'warning', message: 'Your session expired. Please log in again.' })
-      navigate('/login', { replace: true })
-    }, msUntilExpiry)
-
-    return () => clearTimeout(id)
-  }, [user, logout, showToast, navigate])
-}
+/** @deprecated Timers are now owned by authStore. Kept for API compatibility. */
+export function useAutoLogout(): void {}
