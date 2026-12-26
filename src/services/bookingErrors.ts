@@ -29,3 +29,11 @@ export class NoBookingError extends Error {
     this.name = 'NoBookingError'
   }
 }
+
+/** Thrown when a protected action is attempted with an expired token */
+export class TokenExpiredError extends Error {
+  constructor() {
+    super('Your session expired. Please log in again.')
+    this.name = 'TokenExpiredError'
+  }
+}

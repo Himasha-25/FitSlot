@@ -1,7 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { classesService } from '../services/classesService'
 import { useBookingStore } from '../store/bookingStore'
+import { TokenExpiredError } from '../services/bookingErrors'
+import { useAuthStore } from '../store/authStore'
+import { isTokenExpired } from '../utils'
+import { handleMutationError } from '../utils/handleMutationError'
 import type { FitnessClass } from '../types'
+
+function guardSession(): void {
+  const { user } = useAuthStore.getState()
+  if (!user || isTokenExpired(user.expiresAt, Date.now())) throw new TokenExpiredError()
+}
 
 // Query key factory — keeps keys consistent across hooks
 export const classKeys = {
@@ -31,10 +40,11 @@ export function useCreateClass() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (data: Omit<FitnessClass, 'id'>) => classesService.create(data),
+    mutationFn: (data: Omit<FitnessClass, 'id'>) => { guardSession(); return classesService.create(data) },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: classKeys.all })
     },
+    onError: (error) => handleMutationError(error),
   })
 }
 
@@ -43,12 +53,14 @@ export function useUpdateClass() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Omit<FitnessClass, 'id'>> }) =>
-      classesService.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<Omit<FitnessClass, 'id'>> }) => {
+      guardSession(); return classesService.update(id, data)
+    },
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: classKeys.all })
       queryClient.invalidateQueries({ queryKey: classKeys.detail(updated.id) })
     },
+    onError: (error) => handleMutationError(error),
   })
 }
 
@@ -57,12 +69,13 @@ export function useDeleteClass() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: string) => classesService.remove(id),
+    mutationFn: (id: string) => { guardSession(); return classesService.remove(id) },
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: classKeys.all })
       queryClient.invalidateQueries({ queryKey: classKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: ['my-bookings'] })
     },
+    onError: (error) => handleMutationError(error),
   })
 }
 
@@ -72,12 +85,13 @@ export function useBookClass() {
   const book = useBookingStore((s) => s.book)
 
   return useMutation({
-    mutationFn: (id: string) => classesService.incrementEnrolled(id),
+    mutationFn: (id: string) => { guardSession(); return classesService.incrementEnrolled(id) },
     onSuccess: (updated) => {
       book(updated.id)
       queryClient.invalidateQueries({ queryKey: classKeys.all })
       queryClient.invalidateQueries({ queryKey: classKeys.detail(updated.id) })
     },
+    onError: (error) => handleMutationError(error),
   })
 }
 
@@ -87,11 +101,12 @@ export function useCancelClass() {
   const cancel = useBookingStore((s) => s.cancel)
 
   return useMutation({
-    mutationFn: (id: string) => classesService.decrementEnrolled(id),
+    mutationFn: (id: string) => { guardSession(); return classesService.decrementEnrolled(id) },
     onSuccess: (updated) => {
       cancel(updated.id)
       queryClient.invalidateQueries({ queryKey: classKeys.all })
       queryClient.invalidateQueries({ queryKey: classKeys.detail(updated.id) })
     },
+    onError: (error) => handleMutationError(error),
   })
 }
