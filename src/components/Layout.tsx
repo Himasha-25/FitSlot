@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
 import RefreshBanner from './RefreshBanner'
+import { ToastContainer } from './ToastContainer'
 import { useAutoLogout } from '../hooks/useAuth'
 
 export default function Layout() {
@@ -21,6 +22,8 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      {/* Rendered outside <Outlet /> so toasts survive route changes */}
+      <ToastContainer />
     </div>
   )
 }

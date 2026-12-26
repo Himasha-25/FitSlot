@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { useToast } from '../hooks/useToast'
 import { Button } from './ui/Button'
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { user, logout } = useAuth()
+  const { info } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -14,6 +16,7 @@ export default function Header() {
 
   function handleLogout() {
     logout()
+    info('You have been logged out.')
     navigate('/login')
   }
 

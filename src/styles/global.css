@@ -255,6 +255,38 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   gap: 0.375rem;
 }
 
+/* ── Toast container ── */
+/* z-index 1060 sits above Bootstrap's modal backdrop (1055).
+   On mobile the container spans full width; on md+ it anchors bottom-end.
+   pb-safe adds env(safe-area-inset-bottom) padding on notched devices. */
+.toast-container {
+  z-index: 1060;
+  /* Safe-area padding for notched phones */
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+/* On mobile (< 768px) span full width, centred at the bottom */
+@media (max-width: 767.98px) {
+  .toast-container.position-fixed.bottom-0.end-0 {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-inline: 0.75rem;
+  }
+}
+/* Respect prefers-reduced-motion — no slide-in animation */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Orange focus ring on the toast close button */
+.toast .btn-close:focus-visible {
+  outline: 2px solid #C2410C;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.35);
+}
+
 /* ── Admin table wrapper ── */
 /* table-responsive-lg (used in AdminClassesPage) applies overflow-x:auto only
    below 992px. Above 992px Bootstrap sets no overflow at all, so the browser

@@ -57,6 +57,7 @@ export default function LoginPage() {
   async function onSubmit(data: LoginFields) {
     setFormError(null)
     try {
+      // Welcome toast is fired inside useLogin's onSuccess
       await loginMutation.mutateAsync(data)
       navigate(from, { replace: true })
     } catch {

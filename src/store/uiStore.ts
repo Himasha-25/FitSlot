@@ -1,27 +1,7 @@
-import { create } from 'zustand'
-
-export interface Toast {
-  id: string
-  message: string
-  type: 'success' | 'error' | 'info'
-}
-
-interface UIStore {
-  toasts: Toast[]
-  addToast: (message: string, type?: Toast['type']) => void
-  removeToast: (id: string) => void
-}
-
-export const useUIStore = create<UIStore>((set) => ({
-  toasts: [],
-
-  addToast: (message, type = 'info') => {
-    const id = `toast-${Date.now()}`
-    set((s) => ({ toasts: [...s.toasts, { id, message, type }] }))
-    // Auto-dismiss after 4 seconds
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 4000)
-  },
-
-  removeToast: (id) =>
-    set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
-}))
+/**
+ * Thin compatibility shim — all toast state now lives in toastStore.
+ * useAuth.ts is updated to call useToastStore directly; this file is kept
+ * only to avoid breaking any future imports during the migration.
+ */
+export { useToastStore as useUIStore } from './toastStore'
+export type { Toast } from './toastStore'

@@ -1,10 +1,11 @@
-import { useState, useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { FitnessClass } from '../types'
 import { useAuthStore } from '../store/authStore'
 import { isSessionValid } from '../store/authStore'
 import { useMyBookings } from '../hooks/useMyBookings'
 import { useBookClass, useCancelBooking } from '../hooks/useBooking'
+import { useToast } from '../hooks/useToast'
 import { useQueryClient } from '@tanstack/react-query'
 import { classKeys } from '../hooks/useClasses'
 import { getBookingState } from '../utils/bookingRules'
@@ -12,21 +13,17 @@ import { Button } from './ui/Button'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { AlreadyBookedError, ClassFullError, ClassNotFoundError } from '../services/bookingErrors'
 import { formatTime } from '../utils'
+import { useState } from 'react'
 
 export interface BookingActionsProps {
   gymClass: FitnessClass
-}
-
-type FeedbackKind = 'success' | 'error'
-interface Feedback {
-  kind: FeedbackKind
-  message: string
 }
 
 export function BookingActions({ gymClass }: BookingActionsProps) {
   const location = useLocation()
   const descriptionId = useId()
   const queryClient = useQueryClient()
+  const { success, error } = useToast()
 
   // Read auth state with a selector — avoids re-renders on unrelated store changes
   const user = useAuthStore((s) => s.user)
@@ -35,15 +32,13 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
   const bookMutation = useBookClass()
   const cancelMutation = useCancelBooking()
 
-  const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   // Ref to the Cancel button so focus returns to it if the dialog is dismissed
   const cancelBtnRef = useRef<HTMLButtonElement>(null)
 
-  // Clear feedback when the user navigates to a different class
+  // Reset dialog state when the user navigates to a different class
   useEffect(() => {
-    setFeedback(null)
     setConfirmOpen(false)
   }, [gymClass.id])
 
@@ -58,17 +53,14 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
   function handleBook() {
     bookMutation.mutate(gymClass.id, {
       onSuccess: () => {
-        setFeedback({
-          kind: 'success',
-          message: `Booked! See you on ${gymClass.day} at ${formatTime(gymClass.startTime)}.`,
-        })
+        success(`Booked! See you on ${gymClass.day} at ${formatTime(gymClass.startTime)}.`)
       },
       onError: (err) => {
         // On stale-data errors, refetch so the UI corrects itself
         if (err instanceof ClassFullError || err instanceof AlreadyBookedError) {
           queryClient.invalidateQueries({ queryKey: classKeys.detail(gymClass.id) })
         }
-        setFeedback({ kind: 'error', message: friendlyError(err) })
+        error(friendlyError(err))
       },
     })
   }
@@ -77,14 +69,14 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
     cancelMutation.mutate(gymClass.id, {
       onSuccess: () => {
         setConfirmOpen(false)
-        setFeedback({ kind: 'success', message: 'Your booking has been cancelled.' })
+        success('Your booking has been cancelled.')
       },
       onError: (err) => {
         setConfirmOpen(false)
         if (err instanceof ClassNotFoundError) {
           queryClient.invalidateQueries({ queryKey: classKeys.detail(gymClass.id) })
         }
-        setFeedback({ kind: 'error', message: friendlyError(err) })
+        error(friendlyError(err))
       },
     })
   }
@@ -93,26 +85,6 @@ export function BookingActions({ gymClass }: BookingActionsProps) {
 
   return (
     <div>
-      {/* Live region — announced to screen readers on every feedback change */}
-      <div aria-live="polite" aria-atomic="true" className="mb-3">
-        {feedback && (
-          <div
-            className={`alert ${feedback.kind === 'success' ? 'alert-success' : 'alert-danger'} mb-0`}
-            role={feedback.kind === 'success' ? 'status' : 'alert'}
-          >
-            {feedback.message}
-            {feedback.kind === 'error' && (
-              <button
-                type="button"
-                className="btn-close float-end"
-                aria-label="Dismiss"
-                onClick={() => setFeedback(null)}
-              />
-            )}
-          </div>
-        )}
-      </div>
-
       {status === 'guest' && (
         <Link
           to="/login"

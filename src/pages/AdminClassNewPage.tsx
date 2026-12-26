@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCreateClass } from '../hooks/useClasses'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useToast } from '../hooks/useToast'
 import { ClassForm } from '../components/ClassForm'
 import { ClassNotFoundError } from '../services/bookingErrors'
 import type { ClassFormValues } from '../utils/classSchema'
@@ -12,23 +13,23 @@ export default function AdminClassNewPage() {
 
   const navigate = useNavigate()
   const createMutation = useCreateClass()
+  const { success } = useToast()
   const [serverError, setServerError] = useState<string | null>(null)
 
   async function handleSubmit(values: ClassFormValues) {
     setServerError(null)
     const payload: Omit<FitnessClass, 'id'> = {
       ...values,
-      type:   values.type  as FitnessClass['type'],
-      level:  values.level as FitnessClass['level'],
-      day:    values.day   as FitnessClass['day'],
+      type:     values.type  as FitnessClass['type'],
+      level:    values.level as FitnessClass['level'],
+      day:      values.day   as FitnessClass['day'],
       enrolled: 0,
-      status: 'active',
+      status:   'active',
     }
     try {
       const created = await createMutation.mutateAsync(payload)
-      navigate('/admin/classes', {
-        state: { notice: `${created.title} has been created.` },
-      })
+      success(`${created.title} has been created.`)
+      navigate('/admin/classes')
     } catch (err) {
       setServerError(friendlyError(err))
     }

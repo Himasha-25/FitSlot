@@ -1,7 +1,8 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useState, useMemo } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useClasses, useDeleteClass } from '../hooks/useClasses'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useToast } from '../hooks/useToast'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
@@ -20,38 +21,20 @@ import type { FitnessClass } from '../types'
 const FALLBACK_IMG = 'https://placehold.co/48x48?text=FS'
 const PAGE_SIZE = 8
 
-type FeedbackKind = 'success' | 'error'
-interface Feedback { kind: FeedbackKind; message: string }
-
 export default function AdminClassesPage() {
   useDocumentTitle('Manage classes | FitSlot')
 
   const navigate = useNavigate()
-  const location = useLocation()
-
-  // Read the success notice passed via navigation state once, then clear it
-  // so a page refresh does not re-show it.
-  const [notice] = useState<string | null>(
-    () => (location.state as { notice?: string } | null)?.notice ?? null,
-  )
-  useEffect(() => {
-    if (notice) {
-      navigate(location.pathname, { replace: true, state: null })
-    }
-  // Run once on mount only
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const { success, error } = useToast()
 
   const { data: allClasses, isLoading, isError, refetch } = useClasses()
   const deleteMutation = useDeleteClass()
 
   // ── Filter / sort / page state ─────────────────────────────────────────────
-  const [search, setSearch] = useState('')
+  const [search, setSearch]   = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('time')
-  const [page, setPage] = useState(1)
+  const [page, setPage]       = useState(1)
 
-  // Reset to page 1 whenever search or sort changes
-  // Derived synchronously — no useEffect needed
   const filteredSorted = useMemo(() => {
     const filtered = filterClasses(allClasses ?? [], { search, type: '', level: '', day: '' })
     return sortClasses(filtered, sortKey)
@@ -64,28 +47,14 @@ export default function AdminClassesPage() {
 
   // Clamp page when filter reduces total pages
   const clampedPage = Math.min(page, totalPages)
-  // Derive the actual page to render without storing it in state
   const visibleItems = clampedPage === page
     ? pageItems
     : paginate(filteredSorted, clampedPage, PAGE_SIZE).items
 
-  // ── Dialog / feedback state ────────────────────────────────────────────────
+  // ── Dialog state ───────────────────────────────────────────────────────────
   const [classToDelete, setClassToDelete] = useState<FitnessClass | null>(null)
-  const [feedback, setFeedback] = useState<Feedback | null>(null)
-
-  const h1Ref = useRef<HTMLHeadingElement>(null)
-  const alertRef = useRef<HTMLDivElement>(null)
-
-  // Clear feedback on unmount (leaving the page)
-  useEffect(() => () => setFeedback(null), [])
-
-  // Move focus to the alert after it appears
-  useEffect(() => {
-    if (feedback) alertRef.current?.focus()
-  }, [feedback])
 
   function openDeleteDialog(cls: FitnessClass) {
-    setFeedback(null)
     setClassToDelete(cls)
   }
 
@@ -100,7 +69,7 @@ export default function AdminClassesPage() {
     deleteMutation.mutate(id, {
       onSuccess: () => {
         closeDeleteDialog()
-        setFeedback({ kind: 'success', message: `${title} has been deleted.` })
+        success(`${title} has been deleted.`)
 
         // If the deleted item was the last on the current page, go to previous page
         const remainingOnPage = visibleItems.length - 1
@@ -110,7 +79,7 @@ export default function AdminClassesPage() {
       },
       onError: (err) => {
         closeDeleteDialog()
-        setFeedback({ kind: 'error', message: friendlyError(err) })
+        error(friendlyError(err))
         refetch()
       },
     })
@@ -136,32 +105,7 @@ export default function AdminClassesPage() {
 
   return (
     <>
-      <h1 ref={h1Ref} tabIndex={-1} className="mb-3">Manage classes</h1>
-
-      {/* Navigation-state success notice from create/edit pages */}
-      {notice && (
-        <div className="alert alert-success" role="status">
-          {notice}
-        </div>
-      )}
-
-      {/* Inline feedback alert */}
-      {feedback && (
-        <div
-          ref={alertRef}
-          className={`alert ${feedback.kind === 'success' ? 'alert-success' : 'alert-danger'} d-flex align-items-center justify-content-between mb-3`}
-          role={feedback.kind === 'success' ? 'status' : 'alert'}
-          tabIndex={-1}
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            className="btn-close ms-3"
-            aria-label="Dismiss"
-            onClick={() => setFeedback(null)}
-          />
-        </div>
-      )}
+      <h1 className="mb-3">Manage classes</h1>
 
       {/* Top bar */}
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -227,9 +171,6 @@ export default function AdminClassesPage() {
 
           {/* ── Desktop table (md and up) ── */}
           <div className="d-none d-md-block">
-          {/* table-responsive-lg: overflow-x:auto only below 992px.
-               Above 992px Bootstrap sets no overflow at all (visible default),
-               so the page scrolls vertically and no inner scrollbar appears. */}
             <div className="table-responsive-lg">
               <table className="table table-hover align-middle mb-0">
                 <caption className="visually-hidden">All fitness classes</caption>

@@ -4,6 +4,7 @@ import { useClasses } from '../hooks/useClasses'
 import { useMyBookings } from '../hooks/useMyBookings'
 import { useCancelBooking } from '../hooks/useBooking'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useToast } from '../hooks/useToast'
 import { ClassCard } from '../components/ClassCard'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -15,13 +16,11 @@ import { ClassNotFoundError, NoBookingError } from '../services/bookingErrors'
 import { formatTime } from '../utils'
 import type { FitnessClass } from '../types'
 
-type FeedbackKind = 'success' | 'error'
-interface Feedback { kind: FeedbackKind; message: string }
-
 export default function MyBookingsPage() {
   useDocumentTitle('My bookings | FitSlot')
 
   const navigate = useNavigate()
+  const { success, error } = useToast()
 
   const { data: allClasses, isLoading, isError, refetch } = useClasses()
   const { bookedIds } = useMyBookings()
@@ -39,25 +38,20 @@ export default function MyBookingsPage() {
   // Dialog state — one instance at page level, not per card
   const [classToCancel, setClassToCancel] = useState<FitnessClass | null>(null)
 
-  // Inline feedback alert
-  const [feedback, setFeedback] = useState<Feedback | null>(null)
-
-  // Refs for focus management after a card is removed
+  // Ref for focus management after a card is removed
   const h1Ref = useRef<HTMLHeadingElement>(null)
-  const successAlertRef = useRef<HTMLDivElement>(null)
 
-  // Clear feedback when leaving the page
-  useEffect(() => () => setFeedback(null), [])
-
-  // After feedback appears, move focus to the alert so keyboard/SR users know
+  // Track previous count to detect when a card disappears
+  const prevCountRef = useRef(bookedClasses.length)
   useEffect(() => {
-    if (feedback?.kind === 'success') {
-      successAlertRef.current?.focus()
+    if (bookedClasses.length < prevCountRef.current) {
+      // A card was removed — move focus to h1 so keyboard/SR users aren't stranded
+      h1Ref.current?.focus()
     }
-  }, [feedback])
+    prevCountRef.current = bookedClasses.length
+  }, [bookedClasses.length])
 
   function openDialog(cls: FitnessClass) {
-    setFeedback(null)
     setClassToCancel(cls)
   }
 
@@ -73,16 +67,11 @@ export default function MyBookingsPage() {
     cancelMutation.mutate(id, {
       onSuccess: () => {
         closeDialog()
-        setFeedback({
-          kind: 'success',
-          message: `Your booking for ${title} has been cancelled.`,
-        })
-        // If the list is now empty, focus the h1 so the user isn't stranded
-        // (bookedClasses will update on next render via Zustand + query invalidation)
+        success(`Your booking for ${title} has been cancelled.`)
       },
       onError: (err) => {
         closeDialog()
-        setFeedback({ kind: 'error', message: friendlyError(err) })
+        error(friendlyError(err))
         // Refetch so the UI reflects the real server state
         refetch()
       },
@@ -115,24 +104,6 @@ export default function MyBookingsPage() {
       <p aria-live="polite" className="text-muted mb-4">
         {summaryText}
       </p>
-
-      {/* Inline feedback alert */}
-      {feedback && (
-        <div
-          ref={feedback.kind === 'success' ? successAlertRef : undefined}
-          className={`alert ${feedback.kind === 'success' ? 'alert-success' : 'alert-danger'} d-flex align-items-center justify-content-between mb-4`}
-          role={feedback.kind === 'success' ? 'status' : 'alert'}
-          tabIndex={-1}
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            className="btn-close ms-3"
-            aria-label="Dismiss"
-            onClick={() => setFeedback(null)}
-          />
-        </div>
-      )}
 
       {count === 0 ? (
         <EmptyState

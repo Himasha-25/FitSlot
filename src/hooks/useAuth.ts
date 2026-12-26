@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { authService } from '../services/authService'
 import { useAuthStore, isSessionValid } from '../store/authStore'
-import { useUIStore } from '../store/uiStore'
+import { useToastStore } from '../store/toastStore'
 import { useBookingStore } from '../store/bookingStore'
 
 /** Login mutation — on success seeds Zustand auth + booking stores */
 export function useLogin() {
-  const setUser = useAuthStore((s) => s.setUser)
-  const addToast = useUIStore((s) => s.addToast)
-  const book = useBookingStore((s) => s.book)
-  const bookedIds = useBookingStore((s) => s.bookedIds)
+  const setUser      = useAuthStore((s) => s.setUser)
+  const showToast    = useToastStore((s) => s.showToast)
+  const book         = useBookingStore((s) => s.book)
+  const bookedIds    = useBookingStore((s) => s.bookedIds)
 
   return useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
@@ -23,15 +23,14 @@ export function useLogin() {
       ids.forEach((id) => {
         if (!bookedIds.includes(id)) book(id)
       })
-      addToast(`Welcome back, ${authUser.name}!`, 'success')
+      showToast({ variant: 'success', message: `Welcome back, ${authUser.name}!` })
     },
-    onError: (err: Error) => addToast(err.message, 'error'),
   })
 }
 
 /** Convenience hook to read auth state anywhere */
 export function useAuth() {
-  const user = useAuthStore((s) => s.user)
+  const user   = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
   // isAuthenticated kept for event-handler / effect use only (has side effects)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -44,9 +43,10 @@ export function useAuth() {
  * Runs the side effect in useEffect, never during render.
  */
 export function useAutoLogout() {
-  const user = useAuthStore((s) => s.user)
-  const logout = useAuthStore((s) => s.logout)
-  const navigate = useNavigate()
+  const user      = useAuthStore((s) => s.user)
+  const logout    = useAuthStore((s) => s.logout)
+  const showToast = useToastStore((s) => s.showToast)
+  const navigate  = useNavigate()
 
   useEffect(() => {
     if (!user) return
@@ -55,6 +55,7 @@ export function useAutoLogout() {
     if (msUntilExpiry <= 0) {
       // Already expired on mount — log out immediately (in effect, not render)
       logout()
+      showToast({ variant: 'warning', message: 'Your session expired. Please log in again.' })
       navigate('/login', { replace: true })
       return
     }
@@ -62,9 +63,10 @@ export function useAutoLogout() {
     // Schedule logout for when the token actually expires
     const id = setTimeout(() => {
       logout()
+      showToast({ variant: 'warning', message: 'Your session expired. Please log in again.' })
       navigate('/login', { replace: true })
     }, msUntilExpiry)
 
     return () => clearTimeout(id)
-  }, [user, logout, navigate])
+  }, [user, logout, showToast, navigate])
 }

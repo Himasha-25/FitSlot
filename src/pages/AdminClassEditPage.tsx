@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useClass, useUpdateClass } from '../hooks/useClasses'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useToast } from '../hooks/useToast'
 import { ClassForm } from '../components/ClassForm'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -15,6 +16,7 @@ export default function AdminClassEditPage() {
   const { data: cls, isLoading, isError, error, refetch } = useClass(id)
   const updateMutation = useUpdateClass()
   const navigate = useNavigate()
+  const { success } = useToast()
   const [serverError, setServerError] = useState<string | null>(null)
 
   // Dynamic title — falls back while loading
@@ -69,9 +71,8 @@ export default function AdminClassEditPage() {
     }
     try {
       const updated = await updateMutation.mutateAsync({ id, data: payload })
-      navigate('/admin/classes', {
-        state: { notice: `${updated.title} has been updated.` },
-      })
+      success(`${updated.title} has been updated.`)
+      navigate('/admin/classes')
     } catch (err) {
       setServerError(friendlyError(err))
     }
