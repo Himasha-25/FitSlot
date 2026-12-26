@@ -4,8 +4,7 @@ import { TokenExpiredError } from '../services/bookingErrors'
 import { useAuthStore } from '../store/authStore'
 import { isTokenExpired } from '../utils'
 import { handleMutationError } from '../utils/handleMutationError'
-import { classKeys } from './useClasses'
-import { myBookingsKey } from './useMyBookings'
+import { queryKeys } from './queryKeys'
 
 function guardSession(): void {
   const { user } = useAuthStore.getState()
@@ -14,9 +13,9 @@ function guardSession(): void {
 
 /** Invalidates all queries that depend on booking/capacity state */
 function invalidateAll(queryClient: ReturnType<typeof useQueryClient>, classId: string) {
-  queryClient.invalidateQueries({ queryKey: classKeys.all })
-  queryClient.invalidateQueries({ queryKey: classKeys.detail(classId) })
-  queryClient.invalidateQueries({ queryKey: myBookingsKey })
+  queryClient.invalidateQueries({ queryKey: queryKeys.classes.all })
+  queryClient.invalidateQueries({ queryKey: queryKeys.classes.detail(classId) })
+  queryClient.invalidateQueries({ queryKey: queryKeys.myBookings.all })
 }
 
 /** Book a class — delegates all rule enforcement to bookingService */

@@ -5,6 +5,7 @@ import { TokenExpiredError } from '../services/bookingErrors'
 import { useAuthStore } from '../store/authStore'
 import { isTokenExpired } from '../utils'
 import { handleMutationError } from '../utils/handleMutationError'
+import { queryKeys } from './queryKeys'
 import type { FitnessClass } from '../types'
 
 function guardSession(): void {
@@ -12,11 +13,8 @@ function guardSession(): void {
   if (!user || isTokenExpired(user.expiresAt, Date.now())) throw new TokenExpiredError()
 }
 
-// Query key factory — keeps keys consistent across hooks
-export const classKeys = {
-  all: ['classes'] as const,
-  detail: (id: string) => ['classes', id] as const,
-}
+/** @deprecated Import from queryKeys directly. Kept for backwards compatibility. */
+export const classKeys = queryKeys.classes
 
 /** Fetch all classes */
 export function useClasses() {
@@ -73,7 +71,7 @@ export function useDeleteClass() {
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: classKeys.all })
       queryClient.invalidateQueries({ queryKey: classKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: ['my-bookings'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.myBookings.all })
     },
     onError: (error) => handleMutationError(error),
   })

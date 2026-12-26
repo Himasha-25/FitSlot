@@ -1,6 +1,8 @@
 import { useBookingStore } from '../store/bookingStore'
+import { queryKeys } from './queryKeys'
 
-export const myBookingsKey = ['my-bookings'] as const
+/** @deprecated Import from queryKeys directly. Kept for backwards compatibility. */
+export const myBookingsKey = queryKeys.myBookings.all
 
 /**
  * Returns the current member's booked class IDs from the Zustand store.
@@ -9,6 +11,6 @@ export const myBookingsKey = ['my-bookings'] as const
  */
 export function useMyBookings() {
   const bookedIds = useBookingStore((s) => s.bookedIds)
-  const isBooked = useBookingStore((s) => s.isBooked)
+  const isBooked  = useBookingStore((s) => s.isBooked)
   return { bookedIds, isBooked }
 }
