@@ -1,42 +1,107 @@
 import { Link } from 'react-router-dom'
-import { Reveal } from './Reveal'
+import { useAuth } from '../hooks/useAuth'
+import { PUBLIC_NAV_LINKS, getAccountLinks } from '../utils/navLinks'
+
+const CURRENT_YEAR = new Date().getFullYear()
+
+const ABOUT_ITEMS = [
+  { icon: 'bi-info-circle',  text: 'University coursework project' },
+  { icon: 'bi-shield-lock',  text: 'Demo accounts only, no real data' },
+  { icon: 'bi-arrow-repeat', text: 'Data resets on refresh' },
+]
+
+function scrollToTop() {
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'instant' as ScrollBehavior
+    : 'smooth'
+  window.scrollTo({ top: 0, behavior })
+  // Return focus to the skip-link target (main heading or #main-content)
+  const target =
+    document.querySelector<HTMLElement>('#main-content h1') ??
+    document.querySelector<HTMLElement>('#main-content')
+  target?.focus({ preventScroll: true })
+}
 
 export default function Footer() {
+  const { user } = useAuth()
+  const role = (user?.role ?? null) as 'member' | 'admin' | null
+  const accountLinks = getAccountLinks(role)
+
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="row g-4">
-          {/* Brand column */}
-          <Reveal as="div" className="col-12 col-md-6">
-            <div className="d-flex align-items-center gap-2 mb-2">
-              <span
-                className="brand-mark"
-                aria-hidden="true"
-                style={{ width: 28, height: 28, fontSize: '0.85rem' }}
-              >
-                <i className="bi bi-lightning-charge-fill" />
-              </span>
-              <span className="site-footer__brand">FitSlot</span>
+        <nav aria-label="Footer">
+          <div className="row g-4 g-lg-5">
+
+            {/* Column 1 — Brand */}
+            <div className="col-12 col-md-6 col-lg-3">
+              <div className="d-flex align-items-center gap-2 mb-2">
+                <span className="brand-mark" aria-hidden="true" style={{ width: 28, height: 28, fontSize: '0.85rem' }}>
+                  <i className="bi bi-lightning-charge-fill" />
+                </span>
+                <span className="site-footer__brand">FitSlot</span>
+              </div>
+              <p className="site-footer__tagline mb-1">Find your slot. Own your workout.</p>
+              <p className="site-footer__desc mb-0">
+                A demo fitness class booking app built as a university project.
+              </p>
             </div>
-            <p className="site-footer__tagline mb-0">
-              Find your slot. Own your workout.
-            </p>
-          </Reveal>
 
-          {/* Quick links column — slight delay so columns stagger */}
-          <Reveal as="div" className="col-12 col-md-6" delayMs={80}>
-            <p className="site-footer__heading mb-2">Quick links</p>
-            <ul className="list-unstyled mb-0 d-flex flex-column gap-1">
-              <li><Link to="/">Home</Link></li>
-              <li><Link to="/classes">Classes</Link></li>
-              <li><Link to="/login">Login</Link></li>
-            </ul>
-          </Reveal>
-        </div>
+            {/* Column 2 — Explore */}
+            <div className="col-12 col-md-6 col-lg-3">
+              <h2 className="site-footer__heading h6">Explore</h2>
+              <ul className="list-unstyled mb-0">
+                {PUBLIC_NAV_LINKS.map(({ to, label }) => (
+                  <li key={to}>
+                    <Link to={to} className="site-footer__link">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-        <div className="site-footer__bottom text-center">
-          <p className="mb-1">© {new Date().getFullYear()} FitSlot — University Coursework Project</p>
-          <p className="mb-0">Demo data only. Not a real booking service.</p>
+            {/* Column 3 — Your account */}
+            <div className="col-12 col-md-6 col-lg-3">
+              <h2 className="site-footer__heading h6">Your account</h2>
+              <ul className="list-unstyled mb-0">
+                {accountLinks.map(({ to, label }) => (
+                  <li key={to}>
+                    <Link to={to} className="site-footer__link">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 4 — About */}
+            <div className="col-12 col-md-6 col-lg-3">
+              <h2 className="site-footer__heading h6">About</h2>
+              <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
+                {ABOUT_ITEMS.map(({ icon, text }) => (
+                  <li key={text} className="d-flex align-items-start gap-2 site-footer__about-item">
+                    <i className={`bi ${icon} flex-shrink-0 mt-1`} aria-hidden="true" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+          </div>
+        </nav>
+
+        {/* Bottom bar */}
+        <div className="site-footer__bottom d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+          <div className="d-flex flex-column flex-sm-row align-items-center gap-2 gap-sm-3">
+            <span>© {CURRENT_YEAR} FitSlot</span>
+            <span className="d-none d-sm-inline site-footer__bottom-sep" aria-hidden="true">·</span>
+            <span>Built with React, TypeScript and Bootstrap</span>
+          </div>
+          <button
+            type="button"
+            className="site-footer__back-top"
+            onClick={scrollToTop}
+          >
+            <i className="bi bi-arrow-up" aria-hidden="true" />
+            Back to top
+          </button>
         </div>
       </div>
     </footer>
