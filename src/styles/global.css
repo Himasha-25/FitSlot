@@ -467,10 +467,39 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   }
 }
 
+/* ── Header height tokens ───────────────────────────────────────────────── */
+:root {
+  --header-height: 64px;
+}
+@media (max-width: 991.98px) {
+  :root { --header-height: 60px; }
+}
+
+/* Anchors / skip-link target / route focus never hidden behind sticky header */
+html { scroll-padding-top: var(--header-height); }
+
+/* ── Sticky header wrapper ───────────────────────────────────────────────── */
+.site-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
+  transition: box-shadow 0.15s ease;
+}
+.site-header-sticky--scrolled {
+  box-shadow: var(--shadow-md);
+}
+[data-bs-theme="dark"] .site-header-sticky {
+  background: #0D1526;
+  border-bottom-color: #243049;
+}
+
 /* ── Header ──────────────────────────────────────────────────────────────── */
 .site-header {
-  box-shadow: var(--shadow-sm);
-  background: #fff !important;
+  background: transparent !important;
+  box-shadow: none;
+  min-height: var(--header-height);
 }
 /* Logo mark: orange rounded square behind the icon */
 .brand-mark {
@@ -494,6 +523,109 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   align-items: center;
   gap: var(--space-2);
 }
+/* ── Hamburger toggler ───────────────────────────────────────────────────── */
+.nav-hamburger {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 1.25rem;
+  padding: 0;
+}
+.nav-hamburger:hover {
+  color: var(--color-orange);
+  border-color: var(--color-orange);
+  background: var(--color-orange-tint);
+}
+.nav-hamburger:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 0.25rem rgba(194, 65, 12, 0.35);
+}
+[data-bs-theme="dark"] .nav-hamburger {
+  border-color: #243049;
+  color: #A8B3C7;
+}
+[data-bs-theme="dark"] .nav-hamburger:hover {
+  color: #FB923C;
+  border-color: #FB923C;
+  background: #1E1408;
+}
+[data-bs-theme="dark"] .nav-hamburger:focus-visible {
+  outline-color: #FB923C;
+  box-shadow: 0 0 0 2px #0B1220, 0 0 0 4px rgba(251,146,60,0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-hamburger__icon {
+    display: inline-block;
+    animation: hamburger-icon-in 200ms var(--ease-out) both;
+  }
+  @keyframes hamburger-icon-in {
+    from { opacity: 0; transform: rotate(-45deg) scale(0.7); }
+    to   { opacity: 1; transform: rotate(0deg)   scale(1); }
+  }
+}
+
+/* ── Mobile nav panel ────────────────────────────────────────────────────── */
+.mobile-nav-panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  max-height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.mobile-nav-panel--open {
+  display: block;
+}
+[data-bs-theme="dark"] .mobile-nav-panel {
+  background: #0D1526;
+  border-bottom-color: #243049;
+}
+.mobile-nav-panel .nav-link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding-inline: 1rem;
+}
+.mobile-nav-panel__divider {
+  margin: 0.5rem 1rem;
+  border-color: var(--color-border);
+  opacity: 1;
+}
+[data-bs-theme="dark"] .mobile-nav-panel__divider {
+  border-color: #243049;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-panel--open {
+    animation: panel-in 200ms var(--ease-out) both;
+  }
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+/* Panel only applies below lg */
+@media (min-width: 992px) {
+  .mobile-nav-panel { display: none !important; }
+}
+
+/* Navbar needs position:relative so the absolute panel is positioned to it */
+.site-header .navbar { position: relative; }
+
 /* Active nav link: orange underline indicator */
 .navbar .nav-link {
   position: relative;
@@ -631,10 +763,8 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 /* ── Admin table wrapper ─────────────────────────────────────────────────── */
 .table-responsive-lg { padding-bottom: 4px; }
 
-/* ── Navbar active link (mobile: no underline, just colour) ─────────────── */
-@media (max-width: 767.98px) {
-  .navbar .nav-link.active::after { display: none; }
-}
+/* ── Navbar active link (mobile panel: no underline, just colour) ───────── */
+.mobile-nav-panel .nav-link.active::after { display: none; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    DARK MODE — [data-bs-theme="dark"]
@@ -758,11 +888,7 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   --bs-secondary-bg: #1A2540;
 }
 
-/* ── Dark: header background ─────────────────────────────────────────────── */
-[data-bs-theme="dark"] .site-header {
-  background: #0D1526 !important;
-  border-bottom: 1px solid #243049;
-}
+/* ── Dark: header background (handled by .site-header-sticky above) ─────── */
 
 /* ── Dark: brand wordmark colour ─────────────────────────────────────────── */
 [data-bs-theme="dark"] .brand-wordmark {
