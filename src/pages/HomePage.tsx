@@ -4,7 +4,7 @@ import { useClasses } from '../hooks/useClasses'
 import { useAuth } from '../hooks/useAuth'
 import { useBookingStore } from '../store/bookingStore'
 import { ClassCard } from '../components/ClassCard'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { SkeletonGrid } from '../components/SkeletonGrid'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
 import { CLASS_TYPES } from '../utils/classFilters'
@@ -15,7 +15,6 @@ import {
   countClassesByType,
 } from '../utils/homeStats'
 
-// One icon per class type — Bootstrap Icons, aria-hidden on each use
 const TYPE_ICONS: Record<string, string> = {
   Yoga:     'bi-peace',
   HIIT:     'bi-lightning-charge',
@@ -30,45 +29,41 @@ export default function HomePage() {
   const { user } = useAuth()
   const bookedIds = useBookingStore((s) => s.bookedIds)
 
-  // Capture "now" once per mount so derived values are stable across re-renders
   const [now] = useState(() => new Date())
-
   const todayName = getWeekdayName(now)
 
   const upcomingClasses = useMemo(
     () => (classes ? getUpcomingClasses(classes, now, 4) : []),
     [classes, now],
   )
-
   const classesOnDay = useMemo(
     () => (classes ? countClassesOnDay(classes, todayName) : 0),
     [classes, todayName],
   )
-
   const typeCount = useMemo(
     () => (classes ? countClassesByType(classes) : ({} as Record<string, number>)),
     [classes],
   )
-
   const totalClasses = classes?.length ?? 0
 
-  // ── Section IDs for aria-labelledby ──────────────────────────────────────
-  const heroId    = 'home-hero-heading'
-  const statsId   = 'home-stats-heading'
+  const heroId     = 'home-hero-heading'
+  const statsId    = 'home-stats-heading'
   const upcomingId = 'home-upcoming-heading'
-  const browseId  = 'home-browse-heading'
+  const browseId   = 'home-browse-heading'
 
   return (
     <>
       {/* ── a) Hero ─────────────────────────────────────────────────────── */}
-      <section
-        className="hero-section py-5 mb-5 text-center"
-        aria-labelledby={heroId}
-      >
-        <h1 id={heroId} className="display-5 fw-bold mb-3">
+      <section className="hero-section mb-5 text-center position-relative overflow-hidden" aria-labelledby={heroId}>
+        {/* Decorative icon cluster — purely visual */}
+        <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3" aria-hidden="true">
+          <i className="bi bi-lightning-charge-fill" />
+        </div>
+
+        <h1 id={heroId} className="hero-section__heading mb-3">
           Find your slot.<br />Own your workout.
         </h1>
-        <p className="lead mb-4" style={{ color: '#4B5563' }}>
+        <p className="hero-section__sub mb-4">
           Browse and book fitness classes that fit your week.
         </p>
         <div className="d-flex gap-3 justify-content-center flex-wrap">
@@ -76,7 +71,7 @@ export default function HomePage() {
             Browse classes
           </Link>
           {user ? (
-            <span className="btn btn-lg pe-none" style={{ color: '#4B5563' }}>
+            <span className="btn btn-lg pe-none" style={{ color: 'var(--color-muted)' }}>
               Welcome back, {user.name}
             </span>
           ) : (
@@ -92,48 +87,50 @@ export default function HomePage() {
         <h2 id={statsId} className="visually-hidden">Overview</h2>
         <div className="row row-cols-1 row-cols-sm-3 g-3">
 
-          {/* Total classes */}
           <div className="col">
-            <div className="card h-100 text-center border-0 shadow-sm py-3">
+            <div className="card stat-card h-100 text-center border-0 py-3">
               <div className="card-body">
-                <div className="display-6 fw-bold" style={{ color: '#C2410C' }}>
-                  {isLoading ? '—' : totalClasses}
+                <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
+                  <i className="bi bi-calendar3" />
                 </div>
-                <div className="small text-secondary mt-1">Total classes</div>
+                <div className="stat-card__number">{isLoading ? '—' : totalClasses}</div>
+                <div className="stat-card__label">Total classes</div>
               </div>
             </div>
           </div>
 
-          {/* Classes today */}
           <div className="col">
-            <div className="card h-100 text-center border-0 shadow-sm py-3">
+            <div className="card stat-card h-100 text-center border-0 py-3">
               <div className="card-body">
-                <div className="display-6 fw-bold" style={{ color: '#C2410C' }}>
-                  {isLoading ? '—' : classesOnDay}
+                <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
+                  <i className="bi bi-sun" />
                 </div>
-                <div className="small text-secondary mt-1">
+                <div className="stat-card__number">{isLoading ? '—' : classesOnDay}</div>
+                <div className="stat-card__label">
                   Classes today <span className="text-muted">({todayName})</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* My bookings / role-dependent */}
           <div className="col">
-            <div className="card h-100 text-center border-0 shadow-sm py-3">
+            <div className="card stat-card h-100 text-center border-0 py-3">
               <div className="card-body">
                 {user?.role === 'member' && (
                   <>
-                    <div className="display-6 fw-bold" style={{ color: '#C2410C' }}>
-                      {bookedIds.length}
+                    <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
+                      <i className="bi bi-bookmark-check" />
                     </div>
-                    <div className="small text-secondary mt-1">My bookings</div>
+                    <div className="stat-card__number">{bookedIds.length}</div>
+                    <div className="stat-card__label">My bookings</div>
                   </>
                 )}
-                {/* Admin: show total open spots across all classes */}
                 {user?.role === 'admin' && (
                   <>
-                    <div className="display-6 fw-bold" style={{ color: '#C2410C' }}>
+                    <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
+                      <i className="bi bi-people" />
+                    </div>
+                    <div className="stat-card__number">
                       {isLoading
                         ? '—'
                         : (classes ?? []).reduce(
@@ -141,17 +138,17 @@ export default function HomePage() {
                             0,
                           )}
                     </div>
-                    <div className="small text-secondary mt-1">Total spots open</div>
+                    <div className="stat-card__label">Total spots open</div>
                   </>
                 )}
-                {/* Guest: prompt to log in */}
                 {!user && (
                   <div className="d-flex flex-column align-items-center gap-2 pt-1">
-                    <div className="display-6 fw-bold text-secondary">—</div>
-                    <div className="small text-secondary">
-                      <Link to="/login" className="text-primary fw-semibold">
-                        Log in
-                      </Link>{' '}
+                    <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
+                      <i className="bi bi-person-circle" />
+                    </div>
+                    <div className="stat-card__number text-secondary">—</div>
+                    <div className="stat-card__label">
+                      <Link to="/login" className="text-primary fw-semibold">Log in</Link>{' '}
                       to see your bookings
                     </div>
                   </div>
@@ -165,9 +162,10 @@ export default function HomePage() {
 
       {/* ── c) Upcoming classes ─────────────────────────────────────────── */}
       <section className="mb-5" aria-labelledby={upcomingId}>
-        <h2 id={upcomingId} className="mb-4">Upcoming classes</h2>
+        <h2 id={upcomingId} className="section-heading">Upcoming classes</h2>
 
-        {isLoading && <LoadingSpinner size="md" label="Loading upcoming classes…" />}
+        {/* Skeleton while loading */}
+        {isLoading && <SkeletonGrid count={4} />}
 
         {isError && (
           <ErrorMessage
@@ -186,7 +184,7 @@ export default function HomePage() {
 
         {!isLoading && !isError && totalClasses > 0 && (
           <>
-            {/* 4-column grid — ClassCard uses h-100 so all cards match height */}
+            {/* 4-column grid on lg, 2 on md */}
             <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
               {upcomingClasses.map((c) => (
                 <div key={c.id} className="col">
@@ -205,21 +203,21 @@ export default function HomePage() {
 
       {/* ── d) Browse by type ───────────────────────────────────────────── */}
       <section className="mb-5" aria-labelledby={browseId}>
-        <h2 id={browseId} className="mb-4">Browse by type</h2>
+        <h2 id={browseId} className="section-heading">Browse by type</h2>
         <div className="d-flex flex-wrap gap-2">
           {CLASS_TYPES.map((type) => (
-            // Link to /classes?type=Yoga etc. — HashRouter keeps the query
-            // string inside the hash: /#/classes?type=Yoga
             <Link
               key={type}
               to={`/classes?type=${type}`}
-              className="btn btn-outline-primary rounded-pill type-chip"
+              className="btn btn-outline-primary type-chip"
             >
               <i className={`bi ${TYPE_ICONS[type]}`} aria-hidden="true" />
               {type}
-              {/* Badge shows count only once data is loaded */}
               {!isLoading && typeCount[type] !== undefined && (
-                <span className="badge rounded-pill ms-1" style={{ background: '#C2410C', color: '#fff' }}>
+                <span
+                  className="badge rounded-pill ms-1"
+                  style={{ background: 'var(--color-orange)', color: '#fff' }}
+                >
                   {typeCount[type]}
                 </span>
               )}

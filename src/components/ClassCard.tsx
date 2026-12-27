@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { FitnessClass } from '../types'
-import { StatusBadge } from './ui/StatusBadge'
 import { CapacityBar } from './CapacityBar'
+import { getAvailabilityStatus } from '../utils/getAvailabilityStatus'
+import { getCapacityInfo } from '../utils/capacity'
 import { formatTime } from '../utils'
 
 export interface ClassCardProps {
@@ -13,6 +14,23 @@ export interface ClassCardProps {
 
 const FALLBACK_IMG = 'https://placehold.co/400x180?text=FitSlot'
 
+/** Returns the two-letter initials from a full name */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  return parts.length >= 2
+    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    : name.slice(0, 2).toUpperCase()
+}
+
+const AVAIL_CHIP: Record<
+  ReturnType<typeof getAvailabilityStatus>,
+  { cls: string; label: string }
+> = {
+  available: { cls: 'class-card__chip--available', label: 'Available' },
+  'few-spots': { cls: 'class-card__chip--few',   label: 'Few spots' },
+  full:        { cls: 'class-card__chip--full',   label: 'Full' },
+}
+
 export function ClassCard({ gymClass, actions }: ClassCardProps) {
   const {
     id, title, type, level, instructor,
@@ -20,65 +38,95 @@ export function ClassCard({ gymClass, actions }: ClassCardProps) {
     location, enrolled, capacity, imageUrl,
   } = gymClass
 
-  const spotsLeft = capacity - enrolled
+  const status = getAvailabilityStatus(enrolled, capacity)
+  const { spotsLeft } = getCapacityInfo(enrolled, capacity)
+  const avail = AVAIL_CHIP[status]
+
+  const spotsText =
+    spotsLeft === 0
+      ? 'Class full'
+      : spotsLeft <= 2
+        ? `Only ${spotsLeft} left!`
+        : `${spotsLeft} spots left`
+
+  const spotsClass =
+    spotsLeft === 0
+      ? 'class-card__spots--full'
+      : spotsLeft <= 2
+        ? 'class-card__spots--few'
+        : 'class-card__spots--ok'
 
   return (
-    <article className="card h-100 shadow-sm card-hover">
-      <img
-        src={imageUrl}
-        alt={`${title} — ${type} class`}
-        className="card-img-top"
-        style={{ height: 180, objectFit: 'cover' }}
-        onError={(e) => {
-          // Swap to fallback once; remove handler to avoid infinite loop
-          const img = e.currentTarget
-          img.onerror = null
-          img.src = FALLBACK_IMG
-        }}
-      />
+    <article className="class-card d-flex flex-column h-100">
+      {/* ── Image + overlay chips ── */}
+      <div className="class-card__img-wrap">
+        <img
+          src={imageUrl}
+          alt={`${title} — ${type} class`}
+          onError={(e) => {
+            const img = e.currentTarget
+            img.onerror = null
+            img.src = FALLBACK_IMG
+          }}
+        />
+        {/* Type chip — top-left */}
+        <span className="class-card__chip class-card__chip--type" aria-label={`Type: ${type}`}>
+          {type}
+        </span>
+        {/* Availability chip — top-right; text label ensures colour is not the only cue */}
+        <span className={`class-card__chip class-card__chip--avail ${avail.cls}`}>
+          {avail.label}
+        </span>
+      </div>
 
-      <div className="card-body d-flex flex-column gap-2">
-        {/* Type + level badges */}
-        <div className="d-flex gap-1 flex-wrap">
-          {/* Darker gray (#495057) keeps white text above 4.5:1 on this bg */}
-          <span className="badge" style={{ backgroundColor: '#495057', color: '#fff' }}>{type}</span>
-          <span className="badge text-bg-light border" style={{ color: '#0F172A' }}>{level}</span>
+      {/* ── Body ── */}
+      <div className="class-card__body flex-grow-1">
+        {/* Prominent start time */}
+        <div>
+          <div className="class-card__time">{formatTime(startTime)}</div>
+          <div className="class-card__time-meta">
+            {day} · {durationMinutes} min
+          </div>
         </div>
 
-        <h3 className="h5 card-title mb-0">{title}</h3>
+        {/* Title */}
+        <h3 className="class-card__title">{title}</h3>
 
-        <ul className="list-unstyled mb-0 small text-muted d-flex flex-column gap-1">
-          <li>
-            <i className="bi bi-person text-secondary me-1" aria-hidden="true" />
-            {instructor}
-          </li>
-          <li>
-            <i className="bi bi-calendar-event text-secondary me-1" aria-hidden="true" />
-            {day} · {formatTime(startTime)} · {durationMinutes} min
-          </li>
-          <li>
-            <i className="bi bi-geo-alt text-secondary me-1" aria-hidden="true" />
-            {location}
-          </li>
-        </ul>
-
-        {/* Slim capacity bar above the spots text */}
-        <CapacityBar enrolled={enrolled} capacity={capacity} showLabel={false} size="sm" />
-
-        {/* Spots row — StatusBadge + numeric count */}
-        <div className="d-flex align-items-center gap-2 mt-auto">
-          <StatusBadge enrolled={enrolled} capacity={capacity} />
-          <span className="small text-muted">
-            {enrolled} / {capacity} spots taken
-            {spotsLeft > 0 && (
-              <span className="visually-hidden"> ({spotsLeft} remaining)</span>
-            )}
+        {/* Instructor row */}
+        <div className="d-flex align-items-center gap-2">
+          {/* Initials avatar — decorative, instructor name follows immediately */}
+          <span className="class-card__avatar" aria-hidden="true">
+            {initials(instructor)}
           </span>
+          <span className="small" style={{ color: 'var(--color-muted)' }}>{instructor}</span>
+        </div>
+
+        {/* Location */}
+        <div className="small d-flex align-items-center gap-1" style={{ color: 'var(--color-muted)' }}>
+          <i className="bi bi-geo-alt" aria-hidden="true" />
+          {location}
+        </div>
+
+        {/* Capacity bar + spots text + level pill */}
+        <div className="mt-auto">
+          <CapacityBar enrolled={enrolled} capacity={capacity} showLabel={false} size="sm" />
+          <div className="d-flex align-items-center justify-content-between mt-2 gap-2">
+            <span className={`class-card__spots ${spotsClass}`}>
+              {spotsText}
+            </span>
+            <span className="class-card__level">{level}</span>
+          </div>
         </div>
       </div>
 
-      <div className="card-footer bg-transparent border-top-0 d-flex gap-2 flex-wrap">
-        <Link to={`/classes/${id}`} className="btn btn-primary btn-sm">
+      {/* ── Footer ── */}
+      <div className="class-card__footer d-flex gap-2 flex-wrap align-items-center">
+        {/* Single focusable link — descriptive label for screen readers */}
+        <Link
+          to={`/classes/${id}`}
+          className="btn btn-primary btn-sm w-100"
+          aria-label={`View details for ${title}`}
+        >
           View details
         </Link>
         {actions}

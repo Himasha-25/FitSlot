@@ -4,7 +4,7 @@ import { useClasses } from '../hooks/useClasses'
 import { ClassCard } from '../components/ClassCard'
 import { SearchBar } from '../components/SearchBar'
 import { Pagination } from '../components/Pagination'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { SkeletonGrid } from '../components/SkeletonGrid'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
 import {
@@ -99,7 +99,8 @@ export default function ClassesPage() {
   if (isLoading) {
     return (
       <main className="container py-4">
-        <LoadingSpinner size="lg" label="Loading classes…" />
+        <h1 className="section-heading">Classes</h1>
+        <SkeletonGrid count={6} />
       </main>
     )
   }
@@ -120,7 +121,7 @@ export default function ClassesPage() {
 
   return (
     <main className="container py-4">
-      <h1 className="mb-4">Classes</h1>
+      <h1 className="section-heading">Classes</h1>
 
       {/* ── Filter bar ──────────────────────────────────────────────────── */}
       <div className="row g-3 mb-4" role="search" aria-label="Filter classes">

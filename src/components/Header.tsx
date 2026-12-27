@@ -11,7 +11,6 @@ export default function Header() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Close mobile menu on route change
   useEffect(() => { setMenuOpen(false) }, [location.pathname])
 
   function handleLogout() {
@@ -24,13 +23,16 @@ export default function Header() {
 
   return (
     <header>
-      <nav className="navbar navbar-expand-md bg-white border-bottom">
+      <nav className="navbar navbar-expand-md site-header">
         <div className="container">
-          <Link to="/" className="navbar-brand fw-bold" style={{ color: '#C2410C' }}>
+          {/* Brand: orange rounded-square icon + wordmark */}
+          <Link to="/" className="navbar-brand brand-wordmark">
+            <span className="brand-mark" aria-hidden="true">
+              <i className="bi bi-lightning-charge-fill" />
+            </span>
             FitSlot
           </Link>
 
-          {/* Hamburger — controlled by React state, no Bootstrap JS needed */}
           <button
             className="navbar-toggler"
             type="button"
@@ -42,7 +44,6 @@ export default function Header() {
             <span className="navbar-toggler-icon" />
           </button>
 
-          {/* Add 'show' class manually instead of relying on Bootstrap JS */}
           <div
             className={`collapse navbar-collapse${menuOpen ? ' show' : ''}`}
             id="main-navbar"
@@ -91,16 +92,11 @@ export default function Header() {
               )}
             </ul>
 
-            {/* Right-side user area */}
             <div className="d-flex align-items-center gap-2">
               {role ? (
                 <>
                   <span className="small text-muted">{user?.name}</span>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleLogout}
-                  >
+                  <Button variant="secondary" size="sm" onClick={handleLogout}>
                     Logout
                   </Button>
                 </>
