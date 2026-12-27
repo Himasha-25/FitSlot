@@ -1,36 +1,48 @@
-import { useState, useEffect, useRef, useId } from 'react'
-import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
-import { Button } from './ui/Button'
-import { useThemeStore } from '../store/themeStore'
 import { useScrolled } from '../hooks/useScrolled'
+import { useThemeStore } from '../store/themeStore'
+import { getPrimaryNavLinks } from '../utils/navLinks'
+import { Button } from './ui/Button'
 
 export default function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuOpenForLocation, setMenuOpenForLocation] = useState<string | null>(null)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 991.98px)').matches
+      : false,
+  )
+  const [announcement, setAnnouncement] = useState('')
   const { user, logout } = useAuth()
   const { info } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
+  // Scoping open state to this location closes the panel on navigation without a sync effect.
+  const menuOpen = menuOpenForLocation === location.key
   const scrolled = useScrolled()
-
-  const theme = useThemeStore((s) => s.theme)
-  const toggleTheme = useThemeStore((s) => s.toggleTheme)
-
-  const [announcement, setAnnouncement] = useState('')
-
+  const theme = useThemeStore((state) => state.theme)
+  const toggleTheme = useThemeStore((state) => state.toggleTheme)
   const menuId = useId()
   const togglerRef = useRef<HTMLButtonElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  const role = user?.role ?? null
+  const navLinks = getPrimaryNavLinks(role)
 
-  // Close on route change
-  useEffect(() => { setMenuOpen(false) }, [location.pathname])
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(max-width: 991.98px)')
+    const updateViewport = () => setIsMobile(query.matches)
+    query.addEventListener('change', updateViewport)
+    return () => query.removeEventListener('change', updateViewport)
+  }, [])
 
-  // Escape closes menu and returns focus to toggler
   useEffect(() => {
     if (!menuOpen) return
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setMenuOpen(false)
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenuOpenForLocation(null)
         togglerRef.current?.focus()
       }
     }
@@ -38,13 +50,11 @@ export default function Header() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [menuOpen])
 
-  // Click outside closes menu (only while open)
   useEffect(() => {
     if (!menuOpen) return
-    function onPointerDown(e: PointerEvent) {
-      const header = togglerRef.current?.closest('header')
-      if (header && !header.contains(e.target as Node)) {
-        setMenuOpen(false)
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        setMenuOpenForLocation(null)
       }
     }
     document.addEventListener('pointerdown', onPointerDown)
@@ -62,151 +72,112 @@ export default function Header() {
     setAnnouncement(theme === 'light' ? 'Dark mode on' : 'Light mode on')
   }
 
-  function closeMenu() { setMenuOpen(false) }
+  function renderNavLinks() {
+    return navLinks.map(({ to, label }) => (
+      <li className="nav-item" key={to}>
+        <NavLink
+          to={to}
+          end={to === '/'}
+          className={({ isActive }) => `site-header__link${isActive ? ' active' : ''}`}
+          onClick={() => setMenuOpenForLocation(null)}
+        >
+          {label}
+        </NavLink>
+      </li>
+    ))
+  }
 
-  const role = user?.role ?? null
-  const isDark = theme === 'dark'
-
-  const toggleBtn = (
+  const themeButton = (
     <button
       type="button"
-      className="theme-toggle"
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="theme-toggle site-header__icon-button"
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={handleToggleTheme}
     >
-      <i className={`bi ${isDark ? 'bi-sun-fill' : 'bi-moon-fill'}`} aria-hidden="true" />
+      <i className={`bi ${theme === 'dark' ? 'bi-sun-fill' : 'bi-moon-fill'}`} aria-hidden="true" />
     </button>
   )
 
-  return (
-    <header className={`site-header-sticky${scrolled ? ' site-header-sticky--scrolled' : ''}`}>
-      <span className="visually-hidden" aria-live="polite" aria-atomic="true">
-        {announcement}
-      </span>
+  const bookLink = (
+    <Link to="/classes" className="btn btn-primary site-header__cta" onClick={() => setMenuOpenForLocation(null)}>
+      Book a class
+      <i className="bi bi-arrow-right" aria-hidden="true" />
+    </Link>
+  )
 
-      <nav className="navbar navbar-expand-lg site-header">
-        <div className="container">
-          <Link to="/" className="navbar-brand brand-wordmark">
+  return (
+    <header
+      ref={headerRef}
+      className={`site-header-sticky${scrolled ? ' site-header-sticky--scrolled' : ''}`}
+    >
+      <span className="visually-hidden" aria-live="polite" aria-atomic="true">{announcement}</span>
+      <div className="container site-header-container">
+        <div className="site-header-pill">
+          <Link to="/" className="brand-wordmark site-header__brand" aria-label="FitSlot home">
             <span className="brand-mark" aria-hidden="true">
               <i className="bi bi-lightning-charge-fill" />
             </span>
-            FitSlot
+            <span>FitSlot</span>
           </Link>
 
-          <div className="d-flex align-items-center gap-2 d-lg-none">
-            {toggleBtn}
+          <nav className="site-header__desktop-nav" aria-label="Main" aria-hidden={isMobile} inert={isMobile}>
+            <ul className="navbar-nav flex-row">{renderNavLinks()}</ul>
+          </nav>
+
+          <div className="site-header__actions">
+            {themeButton}
+            <div className="site-header__desktop-account" aria-hidden={isMobile} inert={isMobile}>
+              {role ? (
+                <>
+                  <span className="site-header__username text-truncate" title={user?.name}>{user?.name}</span>
+                  <Button variant="secondary" size="sm" className="site-header__logout" onClick={handleLogout}>Logout</Button>
+                </>
+              ) : (
+                <NavLink to="/login" className={({ isActive }) => `site-header__link${isActive ? ' active' : ''}`}>
+                  Login
+                </NavLink>
+              )}
+              {bookLink}
+            </div>
             <button
               ref={togglerRef}
-              className="nav-hamburger"
               type="button"
+              className="nav-hamburger site-header__menu-toggle"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               aria-controls={menuId}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => setMenuOpenForLocation(menuOpen ? null : location.key)}
             >
-              <i
-                className={`bi ${menuOpen ? 'bi-x-lg' : 'bi-list'} nav-hamburger__icon`}
-                aria-hidden="true"
-              />
+              <i className={`bi ${menuOpen ? 'bi-x-lg' : 'bi-list'} nav-hamburger__icon`} aria-hidden="true" />
             </button>
           </div>
 
-          {/* Desktop nav — always visible ≥lg */}
-          <div className="collapse navbar-collapse d-none d-lg-flex" id={menuId}>
-            <ul className="navbar-nav me-auto">
-              <li className="nav-item">
-                <NavLink to="/" end className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-                  Home
-                </NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink to="/classes" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-                  Classes
-                </NavLink>
-              </li>
-              {role === 'member' && (
-                <li className="nav-item">
-                  <NavLink to="/my-bookings" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-                    My Bookings
-                  </NavLink>
-                </li>
-              )}
-              {role === 'admin' && (
-                <li className="nav-item">
-                  <NavLink to="/admin/classes" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-                    Admin
-                  </NavLink>
-                </li>
-              )}
-            </ul>
-            <div className="d-flex align-items-center gap-2">
-              <span className="d-none d-lg-inline-flex">{toggleBtn}</span>
-              {role ? (
-                <>
-                  <span className="small text-muted">{user?.name}</span>
-                  <Button variant="secondary" size="sm" onClick={handleLogout}>Logout</Button>
-                </>
-              ) : (
-                <NavLink to="/login" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-                  Login
-                </NavLink>
-              )}
-            </div>
-          </div>
-
-          {/* Mobile panel — rendered below the bar, animated */}
           <div
             id={menuId}
             className={`mobile-nav-panel${menuOpen ? ' mobile-nav-panel--open' : ''}`}
-            aria-hidden={!menuOpen}
+            aria-hidden={!isMobile || !menuOpen}
+            inert={!isMobile || !menuOpen}
           >
-            <ul className="navbar-nav">
-              <li className="nav-item">
-                <NavLink to="/" end className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')} onClick={closeMenu}>
-                  Home
-                </NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink to="/classes" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')} onClick={closeMenu}>
-                  Classes
-                </NavLink>
-              </li>
-              {role === 'member' && (
-                <li className="nav-item">
-                  <NavLink to="/my-bookings" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')} onClick={closeMenu}>
-                    My Bookings
-                  </NavLink>
-                </li>
-              )}
-              {role === 'admin' && (
-                <li className="nav-item">
-                  <NavLink to="/admin/classes" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')} onClick={closeMenu}>
-                    Admin
-                  </NavLink>
-                </li>
-              )}
-            </ul>
-
-            <hr className="mobile-nav-panel__divider" />
-
-            <div className="d-flex align-items-center gap-2 px-3 pb-2">
+            <nav className="site-header__mobile-nav" aria-label="Main" aria-hidden={!isMobile} inert={!isMobile}>
+              <ul className="navbar-nav">{renderNavLinks()}</ul>
+            </nav>
+            <div className="site-header__mobile-account">
               {role ? (
-                <>
-                  <span className="small text-muted flex-grow-1">{user?.name}</span>
-                  <Button variant="secondary" size="sm" onClick={() => { closeMenu(); handleLogout() }}>
-                    Logout
-                  </Button>
-                </>
+                <div className="site-header__mobile-user">
+                  <span className="site-header__username text-truncate" title={user?.name}>{user?.name}</span>
+                  <Button variant="secondary" size="sm" className="site-header__logout" onClick={handleLogout}>Logout</Button>
+                </div>
               ) : (
-                <NavLink to="/login" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')} onClick={closeMenu}>
+                <NavLink to="/login" className={({ isActive }) => `site-header__link${isActive ? ' active' : ''}`} onClick={() => setMenuOpenForLocation(null)}>
                   Login
                 </NavLink>
               )}
+              {bookLink}
             </div>
           </div>
         </div>
-      </nav>
+      </div>
     </header>
   )
 }

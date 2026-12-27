@@ -1,69 +1,108 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Header from '../components/Header'
 
-// Minimal store stubs
-vi.mock('../hooks/useAuth', () => ({
-  useAuth: () => ({ user: null, logout: vi.fn(), isAuthenticated: vi.fn() }),
-}))
-vi.mock('../hooks/useToast', () => ({
-  useToast: () => ({ info: vi.fn() }),
-}))
-vi.mock('../store/themeStore', () => ({
-  useThemeStore: (sel: (s: { theme: string; toggleTheme: () => void }) => unknown) =>
-    sel({ theme: 'light', toggleTheme: vi.fn() }),
-}))
-vi.mock('../hooks/useScrolled', () => ({
-  useScrolled: () => false,
+const authState = vi.hoisted(() => ({
+  user: null as null | { name: string; role: 'member' | 'admin' },
+  logout: vi.fn(),
 }))
 
-function renderHeader() {
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ user: authState.user, logout: authState.logout, isAuthenticated: vi.fn() }),
+}))
+vi.mock('../hooks/useToast', () => ({ useToast: () => ({ info: vi.fn() }) }))
+vi.mock('../store/themeStore', () => ({
+  useThemeStore: (select: (state: { theme: string; toggleTheme: () => void }) => unknown) =>
+    select({ theme: 'light', toggleTheme: vi.fn() }),
+}))
+vi.mock('../hooks/useScrolled', () => ({ useScrolled: () => false }))
+
+const originalMatchMedia = window.matchMedia
+
+function setViewport(isMobile: boolean) {
+  window.matchMedia = vi.fn((query: string) => ({
+      matches: isMobile && query.includes('max-width'),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as typeof window.matchMedia
+}
+
+function renderHeader(initialEntry = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Header />
     </MemoryRouter>,
   )
 }
 
-describe('Header hamburger', () => {
+describe('Header', () => {
   beforeEach(() => {
-    // jsdom doesn't implement matchMedia — already stubbed in setup.ts
+    authState.user = null
+    authState.logout.mockClear()
+    setViewport(false)
   })
 
-  it('toggler has accessible name "Open menu" and aria-expanded false when closed', () => {
-    renderHeader()
-    const btn = screen.getByRole('button', { name: 'Open menu' })
-    expect(btn).toHaveAttribute('aria-expanded', 'false')
+  afterEach(() => {
+    vi.restoreAllMocks()
+    window.matchMedia = originalMatchMedia
   })
 
-  it('after click: name is "Close menu" and aria-expanded is true', () => {
+  it('shows public guest links and the booking CTA', () => {
     renderHeader()
-    const btn = screen.getByRole('button', { name: 'Open menu' })
-    fireEvent.click(btn)
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Classes' })).toHaveAttribute('href', '/classes')
+    expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Book a class' })).toHaveAttribute('href', '/classes')
+    expect(screen.queryByRole('link', { name: 'My Bookings' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
+  })
+
+  it('shows member account links and no admin link', () => {
+    authState.user = { name: 'Member User', role: 'member' }
+    renderHeader()
+    expect(screen.getByRole('link', { name: 'My Bookings' })).toHaveAttribute('href', '/my-bookings')
+    expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
+  })
+
+  it('shows the admin link for an admin', () => {
+    authState.user = { name: 'Admin User', role: 'admin' }
+    renderHeader()
+    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin/classes')
+  })
+
+  it('exposes the main navigation and marks the current route', () => {
+    renderHeader('/classes')
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Classes' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('opens and closes the mobile menu with the accessible toggler state', () => {
+    setViewport(true)
+    renderHeader()
+    const toggler = screen.getByRole('button', { name: 'Open menu' })
+    expect(toggler).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(toggler)
     expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('Escape closes the menu and returns focus to the toggler', () => {
+  it('closes on Escape and returns focus to the toggler', () => {
+    setViewport(true)
     renderHeader()
-    const btn = screen.getByRole('button', { name: 'Open menu' })
-    fireEvent.click(btn)
-    expect(screen.getByRole('button', { name: 'Close menu' })).toBeTruthy()
-
+    const toggler = screen.getByRole('button', { name: 'Open menu' })
+    fireEvent.click(toggler)
     fireEvent.keyDown(document, { key: 'Escape' })
-    const reopenBtn = screen.getByRole('button', { name: 'Open menu' })
-    expect(reopenBtn).toHaveAttribute('aria-expanded', 'false')
-    expect(document.activeElement).toBe(reopenBtn)
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
+    expect(document.activeElement).toBe(toggler)
   })
 
-  it('clicking a nav link closes the menu', () => {
+  it('closes the mobile menu when a navigation link is clicked', () => {
+    setViewport(true)
     renderHeader()
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
-    expect(screen.getByRole('button', { name: 'Close menu' })).toBeTruthy()
-
-    // Click the "Classes" link inside the mobile panel
-    const links = screen.getAllByRole('link', { name: 'Classes' })
-    fireEvent.click(links[0])
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    fireEvent.click(within(nav).getByRole('link', { name: 'Classes' }))
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
   })
 })
