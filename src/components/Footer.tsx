@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { PUBLIC_NAV_LINKS, getAccountLinks } from '../utils/navLinks'
+import { getNavLinks } from '../routes/navLinks'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -24,8 +24,8 @@ function scrollToTop() {
 
 export default function Footer() {
   const { user } = useAuth()
-  const role = (user?.role ?? null) as 'member' | 'admin' | null
-  const accountLinks = getAccountLinks(role)
+  const exploreLinks = getNavLinks('footer-explore', null)
+  const accountLinks = getNavLinks('footer-account', user ?? null)
 
   return (
     <footer className="site-footer">
@@ -51,7 +51,7 @@ export default function Footer() {
             <div className="col-12 col-md-6 col-lg-3">
               <h2 className="site-footer__heading h6">Explore</h2>
               <ul className="list-unstyled mb-0">
-                {PUBLIC_NAV_LINKS.map(({ to, label }) => (
+                {exploreLinks.map(({ to, label }) => (
                   <li key={to}>
                     <Link to={to} className="site-footer__link">{label}</Link>
                   </li>

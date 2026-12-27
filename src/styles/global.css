@@ -533,7 +533,7 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 :root {
   --header-height: 76px;
 }
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   :root { --header-height: 68px; }
 }
 html { scroll-padding-top: calc(var(--header-height) + 16px); }
@@ -703,7 +703,7 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .site-header-pill {
     grid-template-columns: minmax(0, 1fr) auto;
     height: 56px;
@@ -766,13 +766,13 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
   .site-header__mobile-account .site-header__cta { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @media (min-width: 992px) {
+  @media (min-width: 1200px) {
     .site-header-pill { transition: height var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out); }
   }
   .site-header__cta > i { display: inline-block; transition: transform var(--motion-fast) var(--ease-out); }
   .site-header__cta:hover > i,
   .site-header__cta:focus-visible > i { transform: translateX(3px); }
-  @media (max-width: 991.98px) {
+  @media (max-width: 1199.98px) {
     .mobile-nav-panel { transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), visibility 180ms; }
     .site-header__menu-toggle > i { display: inline-block; animation: hamburger-icon-in 180ms var(--ease-out) both; }
     @keyframes hamburger-icon-in {

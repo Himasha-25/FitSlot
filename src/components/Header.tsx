@@ -4,14 +4,14 @@ import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { useScrolled } from '../hooks/useScrolled'
 import { useThemeStore } from '../store/themeStore'
-import { getPrimaryNavLinks } from '../utils/navLinks'
+import { getNavLinks } from '../routes/navLinks'
 import { Button } from './ui/Button'
 
 export default function Header() {
   const [menuOpenForLocation, setMenuOpenForLocation] = useState<string | null>(null)
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(max-width: 991.98px)').matches
+      ? window.matchMedia('(max-width: 1199.98px)').matches
       : false,
   )
   const [announcement, setAnnouncement] = useState('')
@@ -28,11 +28,11 @@ export default function Header() {
   const togglerRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const role = user?.role ?? null
-  const navLinks = getPrimaryNavLinks(role)
+  const navLinks = getNavLinks('primary', user)
 
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
-    const query = window.matchMedia('(max-width: 991.98px)')
+    const query = window.matchMedia('(max-width: 1199.98px)')
     const updateViewport = () => setIsMobile(query.matches)
     query.addEventListener('change', updateViewport)
     return () => query.removeEventListener('change', updateViewport)
@@ -128,15 +128,11 @@ export default function Header() {
           <div className="site-header__actions">
             {themeButton}
             <div className="site-header__desktop-account" aria-hidden={isMobile} inert={isMobile}>
-              {role ? (
+              {role && (
                 <>
                   <span className="site-header__username text-truncate" title={user?.name}>{user?.name}</span>
                   <Button variant="secondary" size="sm" className="site-header__logout" onClick={handleLogout}>Logout</Button>
                 </>
-              ) : (
-                <NavLink to="/login" className={({ isActive }) => `site-header__link${isActive ? ' active' : ''}`}>
-                  Login
-                </NavLink>
               )}
               {bookLink}
             </div>
@@ -163,15 +159,11 @@ export default function Header() {
               <ul className="navbar-nav">{renderNavLinks()}</ul>
             </nav>
             <div className="site-header__mobile-account">
-              {role ? (
+              {role && (
                 <div className="site-header__mobile-user">
                   <span className="site-header__username text-truncate" title={user?.name}>{user?.name}</span>
                   <Button variant="secondary" size="sm" className="site-header__logout" onClick={handleLogout}>Logout</Button>
                 </div>
-              ) : (
-                <NavLink to="/login" className={({ isActive }) => `site-header__link${isActive ? ' active' : ''}`} onClick={() => setMenuOpenForLocation(null)}>
-                  Login
-                </NavLink>
               )}
               {bookLink}
             </div>

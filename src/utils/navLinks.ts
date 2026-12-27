@@ -1,27 +1,22 @@
-/** Role-based nav links shared between Header and Footer. */
-export type UserRole = 'member' | 'admin' | null
+/**
+ * @deprecated Import from 'src/routes/navLinks' directly.
+ * This file re-exports for backward compatibility.
+ */
+export type { Role as UserRole, NavLinkItem as NavLinkDef } from '../routes/navLinks'
+export { getNavLinks } from '../routes/navLinks'
 
-export interface NavLinkDef {
-  to: string
-  label: string
+import { getNavLinks } from '../routes/navLinks'
+import type { Role } from '../routes/navLinks'
+
+/** @deprecated Use getNavLinks('footer-explore', null) */
+export const PUBLIC_NAV_LINKS = getNavLinks('footer-explore', null)
+
+/** @deprecated Use getNavLinks('footer-account', user) */
+export function getAccountLinks(role: Role) {
+  return getNavLinks('footer-account', role ? { role } : null)
 }
 
-/** Links always shown in the main nav (public). */
-export const PUBLIC_NAV_LINKS: NavLinkDef[] = [
-  { to: '/', label: 'Home' },
-  { to: '/classes', label: 'Classes' },
-]
-
-/** Extra links shown per role in the "Your account" footer column. */
-export function getAccountLinks(role: UserRole): NavLinkDef[] {
-  if (role === 'member') return [{ to: '/my-bookings', label: 'My Bookings' }]
-  if (role === 'admin')  return [{ to: '/admin/classes', label: 'Manage classes' }]
-  return [{ to: '/login', label: 'Login' }]
-}
-
-/** Primary nav links (public + role-specific) used in the header. */
-export function getPrimaryNavLinks(role: UserRole): NavLinkDef[] {
-  if (role === 'member') return [...PUBLIC_NAV_LINKS, { to: '/my-bookings', label: 'My Bookings' }]
-  if (role === 'admin')  return [...PUBLIC_NAV_LINKS, { to: '/admin/classes', label: 'Admin' }]
-  return PUBLIC_NAV_LINKS
+/** @deprecated Use getNavLinks('primary', user) */
+export function getPrimaryNavLinks(role: Role) {
+  return getNavLinks('primary', role ? { role } : null)
 }
