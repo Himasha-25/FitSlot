@@ -8,6 +8,7 @@ import { SkeletonGrid } from '../components/SkeletonGrid'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Reveal } from '../components/Reveal'
+import { useCountUp } from '../hooks/useCountUp'
 import { CLASS_TYPES } from '../utils/classFilters'
 import {
   getUpcomingClasses,
@@ -23,6 +24,25 @@ const TYPE_ICONS: Record<string, string> = {
   Spin:     'bi-bicycle',
   Strength: 'bi-trophy',
   Zumba:    'bi-music-note-beamed',
+}
+
+/**
+ * Animated stat number.
+ * - The counting span is aria-hidden so screen readers skip the intermediate values.
+ * - A visually-hidden span holds the final target so AT reads the real number immediately.
+ * - The ref from useCountUp attaches to the outer wrapper, which is the element
+ *   the IntersectionObserver watches to trigger the animation.
+ */
+function StatNumber({ value, className = '' }: { value: number; className?: string }) {
+  const [ref, displayed] = useCountUp(value)
+  return (
+    <div ref={ref as React.Ref<HTMLDivElement>} className={`stat-card__number ${className}`.trim()}>
+      {/* Animated display — hidden from AT while counting */}
+      <span aria-hidden="true">{displayed}</span>
+      {/* Final value always present for screen readers */}
+      <span className="visually-hidden">{value}</span>
+    </div>
+  )
 }
 
 export default function HomePage() {
@@ -47,6 +67,12 @@ export default function HomePage() {
   )
   const totalClasses = classes?.length ?? 0
 
+  // Admin: total open spots across all classes
+  const totalSpotsOpen = useMemo(
+    () => (classes ?? []).reduce((sum, c) => sum + Math.max(0, c.capacity - c.enrolled), 0),
+    [classes],
+  )
+
   const heroId     = 'home-hero-heading'
   const statsId    = 'home-stats-heading'
   const upcomingId = 'home-upcoming-heading'
@@ -56,7 +82,6 @@ export default function HomePage() {
     <>
       {/* ── a) Hero — NOT wrapped in Reveal; above the fold, LCP element ── */}
       <section className="hero-section mb-5 text-center position-relative overflow-hidden" aria-labelledby={heroId}>
-        {/* Decorative icon cluster — purely visual */}
         <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3 hero-section__deco--float" aria-hidden="true">
           <i className="bi bi-lightning-charge-fill" />
         </div>
@@ -94,7 +119,11 @@ export default function HomePage() {
                 <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
                   <i className="bi bi-calendar3" />
                 </div>
-                <div className="stat-card__number">{isLoading ? '—' : totalClasses}</div>
+                {/* Show dash while loading; animate once data arrives */}
+                {isLoading
+                  ? <div className="stat-card__number">—</div>
+                  : <StatNumber value={totalClasses} />
+                }
                 <div className="stat-card__label">Total classes</div>
               </div>
             </div>
@@ -106,7 +135,10 @@ export default function HomePage() {
                 <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
                   <i className="bi bi-sun" />
                 </div>
-                <div className="stat-card__number">{isLoading ? '—' : classesOnDay}</div>
+                {isLoading
+                  ? <div className="stat-card__number">—</div>
+                  : <StatNumber value={classesOnDay} />
+                }
                 <div className="stat-card__label">
                   Classes today <span className="text-muted">({todayName})</span>
                 </div>
@@ -122,7 +154,8 @@ export default function HomePage() {
                     <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
                       <i className="bi bi-bookmark-check" />
                     </div>
-                    <div className="stat-card__number">{bookedIds.length}</div>
+                    {/* bookedIds.length is always available (no loading state) */}
+                    <StatNumber value={bookedIds.length} />
                     <div className="stat-card__label">My bookings</div>
                   </>
                 )}
@@ -131,17 +164,14 @@ export default function HomePage() {
                     <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
                       <i className="bi bi-people" />
                     </div>
-                    <div className="stat-card__number">
-                      {isLoading
-                        ? '—'
-                        : (classes ?? []).reduce(
-                            (sum, c) => sum + Math.max(0, c.capacity - c.enrolled),
-                            0,
-                          )}
-                    </div>
+                    {isLoading
+                      ? <div className="stat-card__number">—</div>
+                      : <StatNumber value={totalSpotsOpen} />
+                    }
                     <div className="stat-card__label">Total spots open</div>
                   </>
                 )}
+                {/* Non-numeric state: no count-up, just the dash + login link */}
                 {!user && (
                   <div className="d-flex flex-column align-items-center gap-2 pt-1">
                     <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
@@ -184,7 +214,6 @@ export default function HomePage() {
 
         {!isLoading && !isError && totalClasses > 0 && (
           <>
-            {/* 4-column grid on lg, 2 on md; cards stagger via --i */}
             <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
               {upcomingClasses.map((c, index) => (
                 <div
