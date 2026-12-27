@@ -10,6 +10,7 @@ const ABOUT_ITEMS = [
   { icon: 'bi-arrow-repeat', text: 'Data resets on refresh' },
 ]
 
+
 function scrollToTop() {
   const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 'instant' as ScrollBehavior
@@ -26,6 +27,7 @@ export default function Footer() {
   const { user } = useAuth()
   const exploreLinks = getNavLinks('footer-explore', null)
   const accountLinks = getNavLinks('footer-account', user ?? null)
+  const aboutLinks   = getNavLinks('footer-about', null)
 
   return (
     <footer className="site-footer">
@@ -74,6 +76,13 @@ export default function Footer() {
             {/* Column 4 — About */}
             <div className="col-12 col-md-6 col-lg-3">
               <h2 className="site-footer__heading h6">About</h2>
+              <ul className="list-unstyled mb-3">
+                {aboutLinks.map(({ to, label }) => (
+                  <li key={to}>
+                    <Link to={to} className="site-footer__link">{label}</Link>
+                  </li>
+                ))}
+              </ul>
               <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
                 {ABOUT_ITEMS.map(({ icon, text }) => (
                   <li key={text} className="d-flex align-items-start gap-2 site-footer__about-item">

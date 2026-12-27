@@ -62,4 +62,34 @@ describe('Footer', () => {
 
     vi.unstubAllGlobals()
   })
+
+  it('About and FAQ links appear for guest', () => {
+    renderFooter()
+    expect(screen.getByRole('link', { name: 'About' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'FAQ' })).toBeTruthy()
+  })
+
+  it('About and FAQ links appear for member', () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: 'u2', name: 'Alex', email: 'alex@demo.com', role: 'member', expiresAt: Date.now() + 9999999 },
+      logout: vi.fn(),
+      isAuthenticated: vi.fn(),
+      isSessionValid: vi.fn(),
+    })
+    renderFooter()
+    expect(screen.getByRole('link', { name: 'About' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'FAQ' })).toBeTruthy()
+  })
+
+  it('About and FAQ links appear for admin', () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: 'u1', name: 'Admin', email: 'admin@demo.com', role: 'admin', expiresAt: Date.now() + 9999999 },
+      logout: vi.fn(),
+      isAuthenticated: vi.fn(),
+      isSessionValid: vi.fn(),
+    })
+    renderFooter()
+    expect(screen.getByRole('link', { name: 'About' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'FAQ' })).toBeTruthy()
+  })
 })

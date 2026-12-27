@@ -18,6 +18,8 @@ const TrainersPage       = lazyWithRetry(() => import('../pages/TrainersPage'))
 const NotFoundPage       = lazyWithRetry(() => import('../pages/NotFoundPage'))
 const ComponentsPage     = lazyWithRetry(() => import('../pages/ComponentsPage'))
 const OffersPage         = lazyWithRetry(() => import('../pages/OffersPage'))
+const AboutPage          = lazyWithRetry(() => import('../pages/AboutPage'))
+const FaqPage            = lazyWithRetry(() => import('../pages/FaqPage'))
 
 export default function AppRoutes() {
   // <Suspense> and the route-level <ErrorBoundary> live inside Layout so the
@@ -33,6 +35,8 @@ export default function AppRoutes() {
         <Route path="/schedule"     element={<SchedulePage />} />
         <Route path="/trainers"     element={<TrainersPage />} />
         <Route path="/offers"      element={<OffersPage />} />
+        <Route path="/about"       element={<AboutPage />} />
+        <Route path="/faq"         element={<FaqPage />} />
 
         {/* Member-only */}
         <Route element={<ProtectedRoute allowedRoles={['member']} />}>

@@ -38,6 +38,10 @@ const NAV_CONFIG: NavLinkItem[] = [
   { to: '/login',         label: 'Login',          group: 'footer-account', guestOnly: true },
   { to: '/my-bookings',   label: 'My Bookings',    group: 'footer-account', roles: ['member'] },
   { to: '/admin/classes', label: 'Manage classes', group: 'footer-account', roles: ['admin'] },
+
+  // ── Footer — About column ─────────────────────────────────────────────────
+  { to: '/about',         label: 'About',          group: 'footer-about' },
+  { to: '/faq',           label: 'FAQ',            group: 'footer-about' },
 ]
 
 /**

@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useToast } from '../hooks/useToast'
 import { Reveal } from '../components/Reveal'
@@ -63,6 +64,10 @@ export default function OffersPage() {
             </div>
           ))}
         </div>
+        <p className="mt-4 mb-0 text-muted">
+          Questions about how this works?{' '}
+          <Link to="/faq">Read the FAQ</Link>.
+        </p>
       </Reveal>
     </main>
   )
