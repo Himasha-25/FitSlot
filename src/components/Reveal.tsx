@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode, CSSProperties } from 'react'
+import { createElement, type CSSProperties, type ElementType, type JSX, type ReactNode, type Ref } from 'react'
 import { useInView } from '../hooks/useInView'
 
 export interface RevealProps {
@@ -33,16 +33,9 @@ export function Reveal({
     .filter(Boolean)
     .join(' ')
 
-  return (
-    // Cast needed because TypeScript can't narrow ElementType from keyof JSX.IntrinsicElements
-    // through the polymorphic `as` pattern without a more complex generic setup.
-    // The runtime value is always a valid HTML tag string.
-    <Tag
-      ref={ref as React.Ref<HTMLElement>}
-      className={classes}
-      style={style}
-    >
-      {children}
-    </Tag>
-  )
+  return createElement(Tag as ElementType, {
+    ref: ref as Ref<HTMLElement>,
+    className: classes,
+    style,
+  }, children)
 }

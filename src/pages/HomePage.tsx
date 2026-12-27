@@ -8,6 +8,7 @@ import { SkeletonGrid } from '../components/SkeletonGrid'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Reveal } from '../components/Reveal'
+import { TypeMarquee } from '../components/TypeMarquee'
 import { useCountUp } from '../hooks/useCountUp'
 import { CLASS_TYPES } from '../utils/classFilters'
 import {
@@ -237,26 +238,13 @@ export default function HomePage() {
       {/* ── d) Browse by type ───────────────────────────────────────────── */}
       <Reveal as="section" className="mb-5" aria-labelledby={browseId}>
         <h2 id={browseId} className="section-heading">Browse by type</h2>
-        <div className="d-flex flex-wrap gap-2">
-          {CLASS_TYPES.map((type) => (
-            <Link
-              key={type}
-              to={`/classes?type=${type}`}
-              className="btn btn-outline-primary type-chip"
-            >
-              <i className={`bi ${TYPE_ICONS[type]}`} aria-hidden="true" />
-              {type}
-              {!isLoading && typeCount[type] !== undefined && (
-                <span
-                  className="badge rounded-pill ms-1"
-                  style={{ background: 'var(--color-orange)', color: '#fff' }}
-                >
-                  {typeCount[type]}
-                </span>
-              )}
-            </Link>
-          ))}
-        </div>
+        <TypeMarquee
+          types={CLASS_TYPES.map((type) => ({
+            type,
+            count: isLoading ? 0 : (typeCount[type] ?? 0),
+            iconClass: TYPE_ICONS[type],
+          }))}
+        />
       </Reveal>
     </>
   )
