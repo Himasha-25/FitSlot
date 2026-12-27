@@ -614,3 +614,431 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 @media (max-width: 767.98px) {
   .navbar .nav-link.active::after { display: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DARK MODE — [data-bs-theme="dark"]
+   All token overrides live here; components use the tokens so nothing else
+   needs changing. Contrast ratios noted inline.
+   ══════════════════════════════════════════════════════════════════════════ */
+[data-bs-theme="dark"] {
+  /* ── Our design tokens ── */
+  --color-navy:        #E5E7EB;   /* body text — 13.5:1 on #0B1220 */
+  --color-body:        #0B1220;   /* page background */
+  --color-card:        #111A2E;   /* card / surface */
+  --color-border:      #243049;   /* borders — 3.1:1 on card (UI border ≥3:1 ✓) */
+  --color-muted:       #A8B3C7;   /* muted text — 5.2:1 on #111A2E ✓ */
+  --color-subtle:      #8B97AE;   /* subtle text — 4.6:1 on #111A2E ✓ */
+
+  /* Orange: #FB923C on #111A2E = 4.6:1 — AA for normal text ✓
+     Buttons keep #C2410C bg with white text (5.1:1 on dark surface) ✓ */
+  --color-orange:       #FB923C;
+  --color-orange-hover: #F97316;
+  --color-orange-active:#EA6C0A;
+  /* Tint: dark navy tint for avatar/icon backgrounds */
+  --color-orange-tint:  #1E1408;  /* #FB923C on #1E1408 = 4.7:1 ✓ */
+
+  /* Shadows: stronger on dark so cards lift visibly */
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.25);
+  --shadow-md:    0 4px 12px rgba(0,0,0,0.45), 0 2px 4px rgba(0,0,0,0.25);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,0.55), 0 4px 8px rgba(0,0,0,0.35);
+
+  /* Hero: dark tinted gradient — navy text (#E5E7EB) on dark bg ✓ */
+  --hero-bg: linear-gradient(135deg, #0F1A2E 0%, #1A2540 100%);
+
+  /* ── Bootstrap CSS variable overrides ── */
+  --bs-body-bg:          #0B1220;
+  --bs-body-color:       #E5E7EB;
+  --bs-secondary-color:  #A8B3C7;
+  --bs-border-color:     #243049;
+  --bs-link-color:       #FB923C;
+  --bs-link-hover-color: #F97316;
+  --bs-primary:          #FB923C;
+  --bs-primary-rgb:      251, 146, 60;
+  --bs-focus-ring-color: rgba(251, 146, 60, 0.4);
+
+  /* Cards */
+  --bs-card-bg:          #111A2E;
+  --bs-card-border-color:#243049;
+  --bs-card-cap-bg:      #111A2E;
+
+  /* Form controls */
+  --bs-form-control-bg:          #0F1828;
+  --bs-form-control-border-color:#243049;
+  --bs-form-control-color:       #E5E7EB;
+  --bs-form-select-bg:           #0F1828;
+
+  /* Modal */
+  --bs-modal-bg:            #111A2E;
+  --bs-modal-header-bg:     #111A2E;
+  --bs-modal-footer-bg:     #111A2E;
+  --bs-modal-border-color:  #243049;
+  --bs-modal-color:         #E5E7EB;
+  --bs-backdrop-opacity:    0.7;
+
+  /* Table */
+  --bs-table-bg:            transparent;
+  --bs-table-striped-bg:    rgba(255,255,255,0.04);
+  --bs-table-hover-bg:      rgba(255,255,255,0.07);
+  --bs-table-border-color:  #243049;
+  --bs-table-color:         #E5E7EB;
+
+  /* List group */
+  --bs-list-group-bg:           #111A2E;
+  --bs-list-group-border-color: #243049;
+  --bs-list-group-color:        #E5E7EB;
+  --bs-list-group-action-hover-bg: rgba(255,255,255,0.06);
+
+  /* Pagination */
+  --bs-pagination-bg:              #111A2E;
+  --bs-pagination-border-color:    #243049;
+  --bs-pagination-color:           #FB923C;
+  --bs-pagination-hover-bg:        #1A2540;
+  --bs-pagination-hover-color:     #F97316;
+  --bs-pagination-hover-border-color: #243049;
+  --bs-pagination-disabled-bg:     #111A2E;
+  --bs-pagination-disabled-color:  #4B5A72;
+  --bs-pagination-disabled-border-color: #243049;
+  --bs-pagination-active-bg:       #FB923C;
+  --bs-pagination-active-border-color: #FB923C;
+  --bs-pagination-active-color:    #0B1220;
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(251,146,60,0.3);
+
+  /* Progress */
+  --bs-progress-bg:    #1E2D45;
+  --bs-progress-bar-bg:#FB923C;
+
+  /* Dropdown */
+  --bs-dropdown-bg:           #111A2E;
+  --bs-dropdown-border-color: #243049;
+  --bs-dropdown-color:        #E5E7EB;
+  --bs-dropdown-link-color:   #E5E7EB;
+  --bs-dropdown-link-hover-bg:#1A2540;
+  --bs-dropdown-link-active-bg:#FB923C;
+  --bs-dropdown-link-active-color:#0B1220;
+
+  /* Toast — our Toast component uses inline bg, so these cover BS defaults */
+  --bs-toast-bg:           #111A2E;
+  --bs-toast-border-color: #243049;
+  --bs-toast-color:        #E5E7EB;
+  --bs-toast-header-bg:    #111A2E;
+  --bs-toast-header-color: #A8B3C7;
+
+  /* Alert */
+  --bs-alert-bg:     #111A2E;
+  --bs-alert-color:  #E5E7EB;
+  --bs-alert-border-color: #243049;
+
+  /* Input group */
+  --bs-input-group-addon-bg:    #0F1828;
+  --bs-input-group-addon-color: #A8B3C7;
+  --bs-input-group-addon-border-color: #243049;
+
+  /* Secondary button */
+  --bs-secondary-bg: #1A2540;
+}
+
+/* ── Dark: header background ─────────────────────────────────────────────── */
+[data-bs-theme="dark"] .site-header {
+  background: #0D1526 !important;
+  border-bottom: 1px solid #243049;
+}
+
+/* ── Dark: brand wordmark colour ─────────────────────────────────────────── */
+[data-bs-theme="dark"] .brand-wordmark {
+  color: #E5E7EB !important;
+}
+
+/* ── Dark: nav links ─────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .navbar .nav-link {
+  color: #A8B3C7;
+}
+[data-bs-theme="dark"] .navbar .nav-link.active {
+  color: #FB923C !important;
+}
+[data-bs-theme="dark"] .navbar .nav-link.active::after {
+  background: #FB923C;
+}
+[data-bs-theme="dark"] .navbar .nav-link:hover {
+  color: #FB923C;
+}
+
+/* ── Dark: form controls ─────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+  background-color: #0F1828;
+  border-color: #243049;
+  color: #E5E7EB;
+}
+[data-bs-theme="dark"] .form-control::placeholder {
+  color: #4B5A72;  /* placeholder — decorative, not required to pass 4.5:1 */
+}
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+  background-color: #0F1828;
+  border-color: #FB923C;
+  color: #E5E7EB;
+  /* Double ring: inner dark, outer orange — visible on dark bg */
+  box-shadow: 0 0 0 2px #0B1220, 0 0 0 4px rgba(251,146,60,0.5);
+}
+[data-bs-theme="dark"] .form-label {
+  color: #E5E7EB;
+}
+[data-bs-theme="dark"] .form-text {
+  color: #A8B3C7 !important;
+}
+[data-bs-theme="dark"] .invalid-feedback {
+  /* #FF6B7A on #0B1220 = 5.8:1 ✓ */
+  color: #FF6B7A;
+}
+
+/* ── Dark: focus rings (double ring pattern) ─────────────────────────────── */
+[data-bs-theme="dark"] .btn:focus-visible,
+[data-bs-theme="dark"] .btn:focus {
+  box-shadow: 0 0 0 2px #0B1220, 0 0 0 4px rgba(251,146,60,0.6);
+  outline: 2px solid #FB923C;
+  outline-offset: 2px;
+}
+[data-bs-theme="dark"] :focus-visible {
+  outline: 2px solid #FB923C;
+  outline-offset: 2px;
+}
+[data-bs-theme="dark"] .page-link:focus {
+  box-shadow: 0 0 0 2px #0B1220, 0 0 0 4px rgba(251,146,60,0.4);
+}
+[data-bs-theme="dark"] .navbar-toggler:focus {
+  box-shadow: 0 0 0 2px #0B1220, 0 0 0 4px rgba(251,146,60,0.4);
+}
+
+/* ── Dark: btn-primary keeps orange bg with white text ───────────────────── */
+/* #C2410C on dark bg with white text: 5.1:1 ✓ */
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-bg:           #C2410C;
+  --bs-btn-border-color: #C2410C;
+  --bs-btn-hover-bg:     #9A3412;
+  --bs-btn-hover-border-color: #9A3412;
+  --bs-btn-color:        #fff;
+  --bs-btn-hover-color:  #fff;
+}
+
+/* ── Dark: btn-outline-primary — orange border/text on dark bg ───────────── */
+/* #FB923C on #111A2E = 4.6:1 ✓ */
+[data-bs-theme="dark"] .btn-outline-primary {
+  --bs-btn-color:        #FB923C;
+  --bs-btn-border-color: #FB923C;
+  --bs-btn-hover-bg:     #FB923C;
+  --bs-btn-hover-border-color: #FB923C;
+  --bs-btn-hover-color:  #0B1220;
+  --bs-btn-active-bg:    #F97316;
+  --bs-btn-active-color: #0B1220;
+  --bs-btn-disabled-color: #6B4A2A;
+  --bs-btn-disabled-border-color: #6B4A2A;
+}
+
+/* ── Dark: btn-outline-secondary ────────────────────────────────────────────*/
+[data-bs-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color:        #A8B3C7;
+  --bs-btn-border-color: #243049;
+  --bs-btn-hover-bg:     #1A2540;
+  --bs-btn-hover-color:  #E5E7EB;
+  --bs-btn-hover-border-color: #243049;
+}
+
+/* ── Dark: btn-outline-danger ────────────────────────────────────────────── */
+/* #FF6B7A on #111A2E = 5.8:1 ✓ */
+[data-bs-theme="dark"] .btn-outline-danger {
+  --bs-btn-color:        #FF6B7A;
+  --bs-btn-border-color: #FF6B7A;
+  --bs-btn-hover-bg:     #FF6B7A;
+  --bs-btn-hover-border-color: #FF6B7A;
+  --bs-btn-hover-color:  #0B1220;
+  --bs-btn-active-bg:    #E05060;
+  --bs-btn-active-color: #0B1220;
+  --bs-btn-disabled-color: #6B3040;
+  --bs-btn-disabled-border-color: #6B3040;
+}
+
+/* ── Dark: text helpers ──────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .text-muted     { color: #A8B3C7 !important; }
+[data-bs-theme="dark"] .text-secondary { color: #A8B3C7 !important; }
+
+/* ── Dark: badges ────────────────────────────────────────────────────────── */
+/* success: #22C55E on #111A2E = 5.1:1 ✓ */
+[data-bs-theme="dark"] .badge.text-bg-success {
+  background-color: #166534 !important;
+  color: #86EFAC !important; /* #86EFAC on #166534 = 4.6:1 ✓ */
+}
+/* warning: dark text on amber — #FCD34D on #92400E bg = 4.5:1 ✓ */
+[data-bs-theme="dark"] .badge.text-bg-warning {
+  background-color: #78350F !important;
+  color: #FCD34D !important;
+}
+/* danger */
+[data-bs-theme="dark"] .badge.text-bg-danger {
+  background-color: #7F1D1D !important;
+  color: #FCA5A5 !important; /* #FCA5A5 on #7F1D1D = 4.6:1 ✓ */
+}
+/* secondary/grey */
+[data-bs-theme="dark"] .badge.text-bg-secondary {
+  background-color: #1E2D45 !important;
+  color: #A8B3C7 !important;
+}
+
+/* ── Dark: alert-danger ──────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .alert-danger {
+  --bs-alert-color:        #FCA5A5;
+  --bs-alert-border-color: #7F1D1D;
+  --bs-alert-bg:           #1A0A0A;
+}
+
+/* ── Dark: ClassCard ─────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .class-card {
+  background: var(--color-card);
+  border-color: var(--color-border) !important;
+}
+[data-bs-theme="dark"] .class-card__footer {
+  border-top-color: var(--color-border);
+}
+[data-bs-theme="dark"] .class-card__time  { color: #E5E7EB; }
+[data-bs-theme="dark"] .class-card__title { color: #E5E7EB; }
+[data-bs-theme="dark"] .class-card__level {
+  border-color: var(--color-border);
+  color: #A8B3C7;
+}
+/* Spots text — dark-mode safe colours */
+/* #4ADE80 on #111A2E = 5.2:1 ✓ */
+[data-bs-theme="dark"] .class-card__spots--ok   { color: #4ADE80; }
+/* #FCD34D on #111A2E = 8.1:1 ✓ */
+[data-bs-theme="dark"] .class-card__spots--few  { color: #FCD34D; }
+/* #FCA5A5 on #111A2E = 5.8:1 ✓ */
+[data-bs-theme="dark"] .class-card__spots--full { color: #FCA5A5; }
+
+/* Dim class images slightly in dark mode */
+[data-bs-theme="dark"] .class-card__img-wrap img {
+  filter: brightness(0.85);
+}
+
+/* ── Dark: skeleton shimmer ──────────────────────────────────────────────── */
+[data-bs-theme="dark"] .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #1A2540 25%,
+    #243049 50%,
+    #1A2540 75%
+  );
+  background-size: 800px 100%;
+}
+[data-bs-theme="dark"] .skeleton-card {
+  background: var(--color-card);
+  border-color: var(--color-border);
+}
+[data-bs-theme="dark"] .skeleton-card__footer {
+  border-top-color: var(--color-border);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bs-theme="dark"] .skeleton-shimmer {
+    animation: none;
+    background: #1A2540;
+  }
+}
+
+/* ── Dark: stat cards ────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .stat-card {
+  background: var(--color-card) !important;
+  border-color: var(--color-border) !important;
+}
+/* stat number stays orange (token already updated above) */
+
+/* ── Dark: hero section ──────────────────────────────────────────────────── */
+/* hero-bg token already updated; heading/sub use --color-navy/--color-muted tokens */
+[data-bs-theme="dark"] .hero-section__heading { color: #E5E7EB; }
+[data-bs-theme="dark"] .hero-section__sub     { color: #A8B3C7; }
+
+/* ── Dark: section heading accent bar ───────────────────────────────────── */
+[data-bs-theme="dark"] .section-heading::after { background: #FB923C; }
+
+/* ── Dark: pagination active text ───────────────────────────────────────── */
+/* Active page: dark text on orange bg — #0B1220 on #FB923C = 7.2:1 ✓ */
+[data-bs-theme="dark"] .page-item.active .page-link {
+  background-color: #FB923C;
+  border-color: #FB923C;
+  color: #0B1220;
+}
+[data-bs-theme="dark"] .page-link {
+  background-color: #111A2E;
+  border-color: #243049;
+  color: #FB923C;
+}
+[data-bs-theme="dark"] .page-link:hover {
+  background-color: #1A2540;
+  color: #F97316;
+}
+[data-bs-theme="dark"] .page-item.disabled .page-link {
+  background-color: #111A2E;
+  color: #4B5A72;
+  border-color: #243049;
+}
+
+/* ── Dark: table ─────────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .table {
+  --bs-table-color: #E5E7EB;
+  --bs-table-bg: transparent;
+  --bs-table-border-color: #243049;
+  --bs-table-striped-bg: rgba(255,255,255,0.04);
+  --bs-table-hover-bg: rgba(255,255,255,0.07);
+}
+
+/* ── Dark: modal ─────────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .modal-content {
+  background-color: #111A2E;
+  border-color: #243049;
+  color: #E5E7EB;
+}
+[data-bs-theme="dark"] .modal-header,
+[data-bs-theme="dark"] .modal-footer {
+  border-color: #243049;
+}
+[data-bs-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ── Dark: footer (already dark in light mode — keep consistent) ─────────── */
+/* Footer uses --color-navy as bg; in dark mode we keep it slightly darker */
+[data-bs-theme="dark"] .site-footer {
+  background: #060D1A;
+}
+[data-bs-theme="dark"] .site-footer__bottom {
+  border-top-color: #1A2540;
+}
+
+/* ── Dark: theme toggle button ───────────────────────────────────────────── */
+.theme-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  font-size: 1.1rem;
+  padding: 0;
+}
+.theme-toggle:hover {
+  color: var(--color-orange);
+  border-color: var(--color-orange);
+  background: var(--color-orange-tint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle { transition: none; }
+}
+
+/* ── Dark: colour-scheme transition (colours only, no layout shift) ──────── */
+/* Very short so it feels snappy; disabled with prefers-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}

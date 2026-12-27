@@ -3,6 +3,7 @@ import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { Button } from './ui/Button'
+import { useThemeStore } from '../store/themeStore'
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -10,6 +11,12 @@ export default function Header() {
   const { info } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
+
+  const theme = useThemeStore((s) => s.theme)
+  const toggleTheme = useThemeStore((s) => s.toggleTheme)
+
+  // Announcement text for the polite live region — updated after toggle
+  const [announcement, setAnnouncement] = useState('')
 
   useEffect(() => { setMenuOpen(false) }, [location.pathname])
 
@@ -19,10 +26,38 @@ export default function Header() {
     navigate('/login')
   }
 
+  function handleToggleTheme() {
+    toggleTheme()
+    // Announce the NEW state (after toggle, theme will flip)
+    setAnnouncement(theme === 'light' ? 'Dark mode on' : 'Light mode on')
+  }
+
   const role = user?.role ?? null
+  const isDark = theme === 'dark'
+
+  const toggleBtn = (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={handleToggleTheme}
+    >
+      <i className={`bi ${isDark ? 'bi-sun-fill' : 'bi-moon-fill'}`} aria-hidden="true" />
+    </button>
+  )
 
   return (
     <header>
+      {/* Polite live region — announces theme change without moving focus */}
+      <span
+        className="visually-hidden"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {announcement}
+      </span>
+
       <nav className="navbar navbar-expand-md site-header">
         <div className="container">
           {/* Brand: orange rounded-square icon + wordmark */}
@@ -33,16 +68,20 @@ export default function Header() {
             FitSlot
           </Link>
 
-          <button
-            className="navbar-toggler"
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="main-navbar"
-            aria-label="Toggle navigation"
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <span className="navbar-toggler-icon" />
-          </button>
+          <div className="d-flex align-items-center gap-2 d-md-none">
+            {/* Toggle visible on mobile outside the collapsed menu */}
+            {toggleBtn}
+            <button
+              className="navbar-toggler"
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="main-navbar"
+              aria-label="Toggle navigation"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span className="navbar-toggler-icon" />
+            </button>
+          </div>
 
           <div
             className={`collapse navbar-collapse${menuOpen ? ' show' : ''}`}
@@ -93,6 +132,9 @@ export default function Header() {
             </ul>
 
             <div className="d-flex align-items-center gap-2">
+              {/* Toggle visible on desktop inside the nav */}
+              <span className="d-none d-md-inline-flex">{toggleBtn}</span>
+
               {role ? (
                 <>
                   <span className="small text-muted">{user?.name}</span>
