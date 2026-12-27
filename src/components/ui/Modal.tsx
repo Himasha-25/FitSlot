@@ -87,7 +87,7 @@ export function Modal({
     <>
       {/* Backdrop — sits behind the dialog */}
       <div
-        className="modal-backdrop show"
+        className="modal-backdrop show modal-backdrop--anim"
         onClick={handleBackdropClick}
         aria-hidden="true"
       />
@@ -104,7 +104,7 @@ export function Modal({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className={['modal-dialog modal-dialog-centered', sizeClass]
+          className={['modal-dialog modal-dialog-centered modal-dialog--anim', sizeClass]
             .filter(Boolean)
             .join(' ')}
         >

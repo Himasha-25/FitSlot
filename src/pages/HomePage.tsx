@@ -56,7 +56,7 @@ export default function HomePage() {
       {/* ── a) Hero ─────────────────────────────────────────────────────── */}
       <section className="hero-section mb-5 text-center position-relative overflow-hidden" aria-labelledby={heroId}>
         {/* Decorative icon cluster — purely visual */}
-        <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3" aria-hidden="true">
+        <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3 hero-section__deco--float" aria-hidden="true">
           <i className="bi bi-lightning-charge-fill" />
         </div>
 

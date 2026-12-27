@@ -21,7 +21,7 @@ export function CapacityBar({ enrolled, capacity, showLabel = true, size = 'md' 
         style={{ height: size === 'sm' ? '6px' : '12px' }}
       >
         <div
-          className={`progress-bar bg-${variant}`}
+          className={`progress-bar bg-${variant} capacity-bar__fill`}
           role="progressbar"
           /* Warning bar: force dark text so it stays readable on yellow (#ffc107) */
           style={{

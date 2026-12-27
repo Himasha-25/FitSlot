@@ -3,6 +3,11 @@
    Every component references these variables instead of one-off values.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
+  /* Motion tokens */
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 400ms;
+  --ease-out: cubic-bezier(.22,.61,.36,1);
   /* Spacing scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -216,15 +221,23 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   box-shadow: var(--shadow-sm) !important;
   background: var(--color-card);
   overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.class-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-hover) !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .class-card { transition: none; }
-  .class-card:hover { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .class-card {
+    transition: transform var(--motion-base) var(--ease-out),
+                box-shadow var(--motion-base) var(--ease-out);
+  }
+  .class-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover) !important;
+  }
+  /* Image zoom on card hover — overflow:hidden on .class-card__img-wrap clips it */
+  .class-card:hover .class-card__img-wrap img {
+    transform: scale(1.04);
+  }
+  .class-card__img-wrap img {
+    transition: transform var(--motion-slow) var(--ease-out);
+  }
 }
 
 /* Image wrapper: fixed-height container for the overlay chips */
@@ -440,10 +453,18 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   gap: var(--space-2);
   border-radius: var(--radius-chip) !important;
   font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
-@media (prefers-reduced-motion: reduce) {
-  .type-chip { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .type-chip {
+    transition: background-color var(--motion-fast) var(--ease-out),
+                color var(--motion-fast) var(--ease-out),
+                transform var(--motion-fast) var(--ease-out),
+                box-shadow var(--motion-fast) var(--ease-out);
+  }
+  .type-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
 }
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
@@ -1010,7 +1031,7 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   border-top-color: #1A2540;
 }
 
-/* ── Dark: theme toggle button ───────────────────────────────────────────── */
+/* ── Theme toggle button ─────────────────────────────────────────────────── */
 .theme-toggle {
   min-width: 44px;
   min-height: 44px;
@@ -1022,7 +1043,6 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   background: transparent;
   color: var(--color-muted);
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   font-size: 1.1rem;
   padding: 0;
 }
@@ -1031,8 +1051,26 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   border-color: var(--color-orange);
   background: var(--color-orange-tint);
 }
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle {
+    transition: color var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out),
+                background-color var(--motion-fast) var(--ease-out);
+  }
+  /* Icon swap: rotate + fade out old icon, rotate + fade in new icon */
+  .theme-toggle i {
+    display: inline-block;
+    animation: theme-icon-in 200ms var(--ease-out) both;
+  }
+  @keyframes theme-icon-in {
+    from { opacity: 0; transform: rotate(-90deg) scale(0.7); }
+    to   { opacity: 1; transform: rotate(0deg)   scale(1); }
+  }
+  /* Hover: slight rotate on the icon */
+  .theme-toggle:hover i {
+    transform: rotate(20deg);
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
 }
 
 /* ── Dark: colour-scheme transition (colours only, no layout shift) ──────── */
@@ -1041,4 +1079,118 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   html {
     transition: background-color 0.2s ease, color 0.2s ease;
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOTION FOUNDATION — all keyframes and motion-dependent rules live here.
+   Everything is wrapped in prefers-reduced-motion: no-preference so users
+   who opt out of motion see zero animation, zero transition, full content.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ── Buttons: press scale ─────────────────────────────────────────────── */
+  .btn:active {
+    transform: scale(0.98);
+  }
+  /* Smooth the press — only transform so no layout shift */
+  .btn {
+    transition: transform var(--motion-fast) var(--ease-out),
+                background-color var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out),
+                color var(--motion-fast) var(--ease-out),
+                box-shadow var(--motion-fast) var(--ease-out);
+  }
+
+  /* Primary button: trailing arrow icon nudges 3px right on hover/focus */
+  .btn-primary .btn-arrow,
+  .btn-primary > i.bi-arrow-right,
+  .btn-primary > i.bi-chevron-right {
+    display: inline-block;
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+  .btn-primary:hover .btn-arrow,
+  .btn-primary:focus-visible .btn-arrow,
+  .btn-primary:hover > i.bi-arrow-right,
+  .btn-primary:focus-visible > i.bi-arrow-right,
+  .btn-primary:hover > i.bi-chevron-right,
+  .btn-primary:focus-visible > i.bi-chevron-right {
+    transform: translateX(3px);
+  }
+
+  /* Icon-only buttons (theme-toggle, btn-close): scale on hover */
+  .btn-close {
+    transition: transform var(--motion-fast) var(--ease-out),
+                opacity var(--motion-fast) var(--ease-out);
+  }
+  .btn-close:hover {
+    transform: scale(1.15) rotate(8deg);
+  }
+
+  /* ── Pagination page-link lift ────────────────────────────────────────── */
+  .page-link {
+    transition: background-color var(--motion-fast) var(--ease-out),
+                color var(--motion-fast) var(--ease-out),
+                transform var(--motion-fast) var(--ease-out),
+                box-shadow var(--motion-fast) var(--ease-out);
+  }
+  .page-item:not(.active):not(.disabled) .page-link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Capacity bar: scaleX grow from 0 on mount ────────────────────────── */
+  @keyframes capacity-grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  .capacity-bar__fill {
+    transform-origin: left center;
+    animation: capacity-grow var(--motion-slow) var(--ease-out) both;
+    /* animation runs once on mount; re-renders don't replay because the
+       element stays mounted — only a full unmount/remount would replay */
+  }
+
+  /* ── Toast: slide-fade entrance ───────────────────────────────────────── */
+  @keyframes toast-in-mobile {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toast-in-desktop {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .toast--enter {
+    animation: toast-in-mobile var(--motion-base) var(--ease-out) both;
+  }
+  @media (min-width: 768px) {
+    .toast--enter {
+      animation-name: toast-in-desktop;
+    }
+  }
+
+  /* ── Modal: backdrop fade + dialog scale-up ───────────────────────────── */
+  @keyframes backdrop-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: scale(0.96) translateY(-8px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0); }
+  }
+  .modal-backdrop--anim {
+    animation: backdrop-in var(--motion-base) var(--ease-out) both;
+  }
+  .modal-dialog--anim {
+    animation: dialog-in var(--motion-base) var(--ease-out) both;
+  }
+
+  /* ── Hero lightning: gentle float, finite (3 iterations ≈ 3.6 s) ─────── */
+  @keyframes hero-float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+  }
+  .hero-section__deco--float {
+    animation: hero-float 1.2s var(--ease-out) 3;
+  }
+
 }

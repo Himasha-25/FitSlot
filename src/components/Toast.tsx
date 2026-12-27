@@ -61,7 +61,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
 
   return (
     <div
-      className="toast show border-0 mb-2"
+      className="toast show border-0 mb-2 toast--enter"
       role={cfg.role}
       aria-live={cfg.role === 'status' ? 'polite' : 'assertive'}
       aria-atomic="true"
