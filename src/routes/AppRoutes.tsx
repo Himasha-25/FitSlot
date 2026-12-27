@@ -14,6 +14,7 @@ const AdminClassesPage   = lazyWithRetry(() => import('../pages/AdminClassesPage
 const AdminClassNewPage  = lazyWithRetry(() => import('../pages/AdminClassNewPage'))
 const AdminClassEditPage = lazyWithRetry(() => import('../pages/AdminClassEditPage'))
 const SchedulePage       = lazyWithRetry(() => import('../pages/SchedulePage'))
+const TrainersPage       = lazyWithRetry(() => import('../pages/TrainersPage'))
 const NotFoundPage       = lazyWithRetry(() => import('../pages/NotFoundPage'))
 const ComponentsPage     = lazyWithRetry(() => import('../pages/ComponentsPage'))
 
@@ -29,6 +30,7 @@ export default function AppRoutes() {
         <Route path="/classes"     element={<ClassesPage />} />
         <Route path="/classes/:id" element={<ClassDetailPage />} />
         <Route path="/schedule"     element={<SchedulePage />} />
+        <Route path="/trainers"     element={<TrainersPage />} />
 
         {/* Member-only */}
         <Route element={<ProtectedRoute allowedRoles={['member']} />}>

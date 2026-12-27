@@ -41,11 +41,12 @@ export default function ClassesPage() {
   const [searchParams] = useSearchParams()
   const [filters, setFilters] = useState<FilterState>(() => {
     const rawType = searchParams.get('type') ?? ''
+    const rawQ = (searchParams.get('q') ?? '').trim().slice(0, 60)
     // Validate against known types; ignore anything not in the list
     const initialType = (CLASS_TYPES as readonly string[]).includes(rawType)
       ? (rawType as ClassType)
       : ''
-    return { ...DEFAULT_FILTERS, type: initialType }
+    return { ...DEFAULT_FILTERS, type: initialType, search: rawQ }
   })
   const [page, setPage] = useState(1)
 

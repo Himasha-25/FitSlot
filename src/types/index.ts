@@ -53,3 +53,5 @@ export interface ClassFilters {
 export interface BookingState {
   bookedIds: string[]
 }
+
+export type { Instructor } from '../utils/instructors'

@@ -5,6 +5,7 @@ import { CapacityBar } from './CapacityBar'
 import { getAvailabilityStatus } from '../utils/getAvailabilityStatus'
 import { getCapacityInfo } from '../utils/capacity'
 import { formatTime } from '../utils'
+import { getInitials } from '../utils/instructors'
 
 export interface ClassCardProps {
   gymClass: FitnessClass
@@ -13,14 +14,6 @@ export interface ClassCardProps {
 }
 
 const FALLBACK_IMG = 'https://placehold.co/400x180?text=FitSlot'
-
-/** Returns the two-letter initials from a full name */
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/)
-  return parts.length >= 2
-    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    : name.slice(0, 2).toUpperCase()
-}
 
 const AVAIL_CHIP: Record<
   ReturnType<typeof getAvailabilityStatus>,
@@ -96,7 +89,7 @@ export function ClassCard({ gymClass, actions }: ClassCardProps) {
         <div className="d-flex align-items-center gap-2">
           {/* Initials avatar — decorative, instructor name follows immediately */}
           <span className="class-card__avatar" aria-hidden="true">
-            {initials(instructor)}
+            {getInitials(instructor)}
           </span>
           <span className="small" style={{ color: 'var(--color-muted)' }}>{instructor}</span>
         </div>

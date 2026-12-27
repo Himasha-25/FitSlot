@@ -21,6 +21,7 @@ const NAV_CONFIG: NavLinkItem[] = [
   { to: '/',              label: 'Home',           group: 'primary',        end: true },
   { to: '/classes',       label: 'Classes',        group: 'primary' },
   { to: '/schedule',      label: 'Schedule',       group: 'primary' },
+  { to: '/trainers',      label: 'Trainers',       group: 'primary' },
   { to: '/my-bookings',   label: 'My Bookings',    group: 'primary',        roles: ['member'] },
   { to: '/admin/classes', label: 'Admin',          group: 'primary',        roles: ['admin'] },
   { to: '/login',         label: 'Login',          group: 'primary',        guestOnly: true },
@@ -29,6 +30,7 @@ const NAV_CONFIG: NavLinkItem[] = [
   { to: '/',              label: 'Home',           group: 'footer-explore', end: true },
   { to: '/classes',       label: 'Classes',        group: 'footer-explore' },
   { to: '/schedule',      label: 'Schedule',       group: 'footer-explore' },
+  { to: '/trainers',      label: 'Trainers',       group: 'footer-explore' },
 
   // ── Footer — Your account column ─────────────────────────────────────────
   { to: '/login',         label: 'Login',          group: 'footer-account', guestOnly: true },
