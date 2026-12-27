@@ -1081,6 +1081,13 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   }
 }
 
+/* ── Reveal: base state — always visible (no-JS / reduced-motion safe) ───── */
+/* The hidden state is applied ONLY inside the motion media query below,
+   so content is never invisible without JS or with reduced motion. */
+.reveal {
+  /* intentionally empty — visible by default */
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    MOTION FOUNDATION — all keyframes and motion-dependent rules live here.
    Everything is wrapped in prefers-reduced-motion: no-preference so users
@@ -1191,6 +1198,44 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   }
   .hero-section__deco--float {
     animation: hero-float 1.2s var(--ease-out) 3;
+  }
+
+  /* ── Reveal: scroll-triggered fade + slide ──────────────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    /* transition drives the reveal; delay comes from inline style on the element */
+    transition:
+      opacity var(--motion-slow) var(--ease-out),
+      transform var(--motion-slow) var(--ease-out);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── Page enter: fade + 8px slide on mount ──────────────────────────────── */
+  /* opacity starts at 0.01 (not 0) so focus rings and screen-reader content
+     are never fully invisible during the very first paint frame. */
+  @keyframes page-enter {
+    from { opacity: 0.01; transform: translateY(8px); }
+    to   { opacity: 1;    transform: translateY(0); }
+  }
+  .page-enter {
+    animation: page-enter var(--motion-base) var(--ease-out) both;
+  }
+
+  /* ── Staggered card entrance ────────────────────────────────────────────── */
+  /* Cards use CSS custom property --i (0-7) set inline for the delay.
+     The animation plays once on mount. It does NOT replay on re-renders
+     because the element stays mounted (stable key = class id). */
+  @keyframes card-enter {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card-stagger {
+    animation: card-enter var(--motion-base) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
   }
 
 }

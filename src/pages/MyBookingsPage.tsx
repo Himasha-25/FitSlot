@@ -104,11 +104,15 @@ export default function MyBookingsPage() {
           <h2 className="visually-hidden">Your booked classes</h2>
 
           <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            {bookedClasses.map((cls) => {
+            {bookedClasses.map((cls, index) => {
               const nextLabel = nextSessionLabel(cls, now)
 
               return (
-                <div key={cls.id} className="col">
+                <div
+                  key={cls.id}
+                  className="col card-stagger"
+                  style={{ '--i': Math.min(index, 7) } as React.CSSProperties}
+                >
                   <ClassCard
                     gymClass={cls}
                     actions={

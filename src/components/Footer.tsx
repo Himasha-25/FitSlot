@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Reveal } from './Reveal'
 
 export default function Footer() {
   return (
@@ -6,9 +7,8 @@ export default function Footer() {
       <div className="container">
         <div className="row g-4">
           {/* Brand column */}
-          <div className="col-12 col-md-6">
+          <Reveal as="div" className="col-12 col-md-6">
             <div className="d-flex align-items-center gap-2 mb-2">
-              {/* Matches header brand-mark */}
               <span
                 className="brand-mark"
                 aria-hidden="true"
@@ -21,17 +21,17 @@ export default function Footer() {
             <p className="site-footer__tagline mb-0">
               Find your slot. Own your workout.
             </p>
-          </div>
+          </Reveal>
 
-          {/* Quick links column */}
-          <div className="col-12 col-md-6">
+          {/* Quick links column — slight delay so columns stagger */}
+          <Reveal as="div" className="col-12 col-md-6" delayMs={80}>
             <p className="site-footer__heading mb-2">Quick links</p>
             <ul className="list-unstyled mb-0 d-flex flex-column gap-1">
               <li><Link to="/">Home</Link></li>
               <li><Link to="/classes">Classes</Link></li>
               <li><Link to="/login">Login</Link></li>
             </ul>
-          </div>
+          </Reveal>
         </div>
 
         <div className="site-footer__bottom text-center">

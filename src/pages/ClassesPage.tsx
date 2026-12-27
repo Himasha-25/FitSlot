@@ -241,8 +241,12 @@ export default function ClassesPage() {
       {filteredTotal > 0 && (
         <>
           <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
-            {visibleClasses.map((c) => (
-              <div key={c.id} className="col">
+            {visibleClasses.map((c, index) => (
+              <div
+                key={c.id}
+                className="col card-stagger"
+                style={{ '--i': Math.min(index, 7) } as React.CSSProperties}
+              >
                 <ClassCard gymClass={c} />
               </div>
             ))}

@@ -7,6 +7,7 @@ import { ClassCard } from '../components/ClassCard'
 import { SkeletonGrid } from '../components/SkeletonGrid'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
+import { Reveal } from '../components/Reveal'
 import { CLASS_TYPES } from '../utils/classFilters'
 import {
   getUpcomingClasses,
@@ -53,7 +54,7 @@ export default function HomePage() {
 
   return (
     <>
-      {/* ── a) Hero ─────────────────────────────────────────────────────── */}
+      {/* ── a) Hero — NOT wrapped in Reveal; above the fold, LCP element ── */}
       <section className="hero-section mb-5 text-center position-relative overflow-hidden" aria-labelledby={heroId}>
         {/* Decorative icon cluster — purely visual */}
         <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3 hero-section__deco--float" aria-hidden="true">
@@ -83,7 +84,7 @@ export default function HomePage() {
       </section>
 
       {/* ── b) Stats strip ──────────────────────────────────────────────── */}
-      <section className="mb-5" aria-labelledby={statsId}>
+      <Reveal as="section" className="mb-5" aria-labelledby={statsId}>
         <h2 id={statsId} className="visually-hidden">Overview</h2>
         <div className="row row-cols-1 row-cols-sm-3 g-3">
 
@@ -158,13 +159,12 @@ export default function HomePage() {
           </div>
 
         </div>
-      </section>
+      </Reveal>
 
       {/* ── c) Upcoming classes ─────────────────────────────────────────── */}
-      <section className="mb-5" aria-labelledby={upcomingId}>
+      <Reveal as="section" className="mb-5" aria-labelledby={upcomingId}>
         <h2 id={upcomingId} className="section-heading">Upcoming classes</h2>
 
-        {/* Skeleton while loading */}
         {isLoading && <SkeletonGrid count={4} />}
 
         {isError && (
@@ -184,10 +184,14 @@ export default function HomePage() {
 
         {!isLoading && !isError && totalClasses > 0 && (
           <>
-            {/* 4-column grid on lg, 2 on md */}
+            {/* 4-column grid on lg, 2 on md; cards stagger via --i */}
             <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
-              {upcomingClasses.map((c) => (
-                <div key={c.id} className="col">
+              {upcomingClasses.map((c, index) => (
+                <div
+                  key={c.id}
+                  className="col card-stagger"
+                  style={{ '--i': Math.min(index, 7) } as React.CSSProperties}
+                >
                   <ClassCard gymClass={c} />
                 </div>
               ))}
@@ -199,10 +203,10 @@ export default function HomePage() {
             </div>
           </>
         )}
-      </section>
+      </Reveal>
 
       {/* ── d) Browse by type ───────────────────────────────────────────── */}
-      <section className="mb-5" aria-labelledby={browseId}>
+      <Reveal as="section" className="mb-5" aria-labelledby={browseId}>
         <h2 id={browseId} className="section-heading">Browse by type</h2>
         <div className="d-flex flex-wrap gap-2">
           {CLASS_TYPES.map((type) => (
@@ -224,7 +228,7 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
-      </section>
+      </Reveal>
     </>
   )
 }
