@@ -543,6 +543,7 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 @media (min-width: 768px) {
   .hero-cta {
     max-width: 240px;
+    width: auto;
     min-height: 52px;
   }
 }
@@ -681,17 +682,15 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   white-space: normal;
 }
 /* ── Live indicator pill ─────────────────────────────────────────────────── */
-.stat-card__live {
-  position: absolute;
-  top: 10px;
-  right: 12px;
+/* Pill row is always rendered (height ~22px) so the label baseline is
+   identical across all three stat cards regardless of live state. */
+.stat-card__pill-row {
+  height: 22px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 2px 8px 2px 6px;
   border-radius: var(--radius-chip);
-  background: rgba(22, 101, 52, 0.10);  /* green tint */
-  border: 1px solid rgba(22, 101, 52, 0.22);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -699,6 +698,11 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   color: #146C43;   /* #146C43 on white = 4.6:1 ✓ */
   pointer-events: none;
   user-select: none;
+  /* Only show the pill background/border when it has content */
+}
+.stat-card__pill-row:not(:empty) {
+  background: rgba(22, 101, 52, 0.10);
+  border: 1px solid rgba(22, 101, 52, 0.22);
 }
 .stat-card__live-dot {
   width: 8px;
@@ -721,10 +725,13 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   }
 }
 /* Dark mode */
-[data-bs-theme="dark"] .stat-card__live {
+[data-bs-theme="dark"] .stat-card__pill-row:not(:empty) {
   background: rgba(74, 222, 128, 0.10);
   border-color: rgba(74, 222, 128, 0.22);
   color: #4ADE80;   /* #4ADE80 on #111A2E = 5.2:1 ✓ */
+}
+[data-bs-theme="dark"] .stat-card__pill-row {
+  color: #4ADE80;
 }
 [data-bs-theme="dark"] .stat-card__live-dot {
   background: #4ADE80;

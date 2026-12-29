@@ -43,17 +43,19 @@ export function StatCard({
       ref={cardRef}
       className={`stat-card stat-card--${accent} card border-0 h-100`}
     >
-      {live && (
-        <div className="stat-card__live" aria-label="Live data">
-          <span className="stat-card__live-dot" aria-hidden="true" />
-          <span className="stat-card__live-text">Live</span>
-        </div>
-      )}
       <div className="card-body d-flex align-items-start gap-3 p-0">
         <div className="stat-card__tile flex-shrink-0" aria-hidden="true">
           <i className={`bi ${icon}`} />
         </div>
         <div className="stat-card__content min-w-0">
+          <div className="stat-card__pill-row" aria-label={live ? 'Live data' : undefined}>
+            {live && (
+              <>
+                <span className="stat-card__live-dot" aria-hidden="true" />
+                <span className="stat-card__live-text">Live</span>
+              </>
+            )}
+          </div>
           <div className="stat-card__label">{label}</div>
           <div className="stat-card__number">{value}</div>
           {footer !== undefined && (
