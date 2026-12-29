@@ -2497,6 +2497,71 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
   .login-demo { width: 100%; }
 }
 
+/* ── Offers page ────────────────────────────────────────────────────────── */
+.offers-page__hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #F1D4C3;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fff, #FFF7F1 72%, #FEE8D6);
+}
+.offers-page__intro { min-width: 0; }
+.offers-page__eyebrow {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #9A3412;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.offers-page__hero .section-heading { margin-bottom: 0.65rem; }
+.offers-page__hero-icon {
+  width: 66px;
+  height: 66px;
+  flex: 0 0 66px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #F1D4C3;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #FFF4ED, #FEE8D6);
+  color: #9A3412;
+  font-size: 1.7rem;
+}
+.offers-page__demo-note.alert {
+  border: 1px solid #F1D4C3;
+  border-radius: 12px;
+  background: #FFF7F1;
+  color: #3F302A;
+}
+.offers-page__demo-note > i { color: #9A3412; }
+.offers-page__section-title { display: flex; align-items: center; gap: 0.7rem; }
+.offers-page__section-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #FFF4ED;
+  color: #9A3412;
+  font-size: 1rem;
+}
+[data-bs-theme="dark"] .offers-page__hero { border-color: #49352D; background: linear-gradient(120deg, #111A2E, #1C2435 72%, #282333); }
+[data-bs-theme="dark"] .offers-page__eyebrow { color: #FDBA74; }
+[data-bs-theme="dark"] .offers-page__hero-icon,
+[data-bs-theme="dark"] .offers-page__section-icon { border-color: #56382A; background: linear-gradient(140deg, #3A251E, #45291C); color: #FDBA74; }
+[data-bs-theme="dark"] .offers-page__demo-note.alert { border-color: #56382A; background: #211D2A; color: #E5E7EB; }
+[data-bs-theme="dark"] .offers-page__demo-note > i { color: #FDBA74; }
+@media (max-width: 479.98px) {
+  .offers-page__hero-icon { display: none; }
+}
+
 /* ── Admin class editor ──────────────────────────────────────────────────── */
 .admin-class-page { max-width: 1240px; }
 .admin-class-page__back { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }

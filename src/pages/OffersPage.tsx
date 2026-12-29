@@ -26,13 +26,21 @@ export default function OffersPage() {
 
   return (
     <main className="container py-4" id="main-content">
-      <h1 className="section-heading">Offers and membership</h1>
+      <header className="offers-page__hero mb-4">
+        <div className="offers-page__intro">
+          <span className="offers-page__eyebrow">Find your FitSlot</span>
+          <h1 className="section-heading">Offers and membership</h1>
       <p className="text-muted mb-3">
         Find the option that fits your routine — from a single drop-in to a full year of unlimited classes.
-      </p>
+          </p>
+        </div>
+        <span className="offers-page__hero-icon" aria-hidden="true">
+          <i className="bi bi-ticket-perforated-fill" />
+        </span>
+      </header>
 
       <div
-        className="alert alert-info d-flex align-items-center gap-2 mb-5"
+        className="offers-page__demo-note alert d-flex align-items-center gap-2 mb-5"
         role="note"
         id={DEMO_NOTE_ID}
       >
@@ -44,7 +52,10 @@ export default function OffersPage() {
 
       {/* ── Current offers ── */}
       <Reveal>
-        <h2 className="h4 mb-4">Current offers</h2>
+        <h2 className="offers-page__section-title h4 mb-4">
+          <span className="offers-page__section-icon" aria-hidden="true"><i className="bi bi-tag-fill" /></span>
+          Current offers
+        </h2>
         <div className="row row-cols-1 row-cols-md-3 g-4 mb-5">
           {OFFERS.map((offer) => (
             <div key={offer.id} className="col">
@@ -56,7 +67,10 @@ export default function OffersPage() {
 
       {/* ── Membership plans ── */}
       <Reveal delayMs={100}>
-        <h2 className="h4 mb-4">Membership plans</h2>
+        <h2 className="offers-page__section-title h4 mb-4">
+          <span className="offers-page__section-icon" aria-hidden="true"><i className="bi bi-person-vcard" /></span>
+          Membership plans
+        </h2>
         <div className="row row-cols-1 row-cols-lg-3 g-4">
           {SORTED_PLANS.map((plan) => (
             <div key={plan.id} className="col">
