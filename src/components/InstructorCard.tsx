@@ -4,6 +4,7 @@ import type { Instructor } from '../types'
 import { getAvatarColorIndex } from '../utils/instructors'
 import { CLASS_TYPE_ICONS } from '../utils/classFilters'
 import { AnimatedNumber } from './AnimatedNumber'
+import { TrainerAvatar } from './TrainerAvatar'
 
 export interface InstructorCardProps {
   instructor: Instructor
@@ -23,7 +24,7 @@ function shortDay(day: string): string {
 }
 
 export function InstructorCard({ instructor }: InstructorCardProps) {
-  const { name, initials, classCount, types, days, nextOpenSpots } = instructor
+  const { name, classCount, types, days, nextOpenSpots } = instructor
   const avatarBg = AVATAR_PALETTE[getAvatarColorIndex(name, AVATAR_PALETTE.length)]
   const href = `/classes?q=${encodeURIComponent(name)}`
   const accentStyle = { '--trainer-accent': avatarBg } as CSSProperties
@@ -33,7 +34,7 @@ export function InstructorCard({ instructor }: InstructorCardProps) {
       <div className="instructor-card__banner" aria-hidden="true" />
       <div className="instructor-card__body flex-grow-1 d-flex flex-column align-items-center text-center gap-3 p-4">
         <div className="instructor-card__avatar-wrap" aria-hidden="true">
-          <div className="instructor-card__avatar">{initials}</div>
+          <TrainerAvatar name={name} accent={avatarBg} />
         </div>
 
         {/* Name */}

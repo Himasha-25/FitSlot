@@ -73,12 +73,19 @@ export default function TrainersPage() {
   }
 
   return (
-    <main className="container py-4" id="main-content">
-      <h1 className="section-heading">Our trainers</h1>
-
-      <p className="text-muted mb-4">
-        {allInstructors.length} instructor{allInstructors.length !== 1 ? 's' : ''} teaching {totalClasses} weekly class{totalClasses !== 1 ? 'es' : ''}
-      </p>
+    <main className="container trainers-page py-4" id="main-content">
+      <header className="trainers-page__hero mb-4">
+        <div className="trainers-page__intro">
+          <span className="trainers-page__eyebrow">Meet the FitSlot coaching team</span>
+          <h1 className="section-heading">Our trainers</h1>
+          <p className="text-muted mb-0">
+            {allInstructors.length} instructor{allInstructors.length !== 1 ? 's' : ''} teaching {totalClasses} weekly class{totalClasses !== 1 ? 'es' : ''}
+          </p>
+        </div>
+        <span className="trainers-page__hero-icon" aria-hidden="true">
+          <i className="bi bi-people-fill" />
+        </span>
+      </header>
 
       {/* Type chips keep the complete filter operable without a dropdown. */}
       <section className="trainer-filter mb-4" aria-labelledby="trainer-filter-label">
