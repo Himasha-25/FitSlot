@@ -81,14 +81,22 @@ export function ClassForm({
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate autoComplete="off">
-        <div className="row g-3">
-
-          {/* Row 1: Title | Instructor */}
+      <form className="class-form" onSubmit={handleSubmit(onSubmit)} noValidate autoComplete="off">
+        <div className="class-form__layout">
+          <section className="class-form__section" aria-labelledby="class-details-heading">
+            <div className="class-form__section-heading">
+              <span className="class-form__section-icon" aria-hidden="true"><i className="bi bi-card-text" /></span>
+              <div>
+                <h2 id="class-details-heading">Class details</h2>
+                <p>Give the class a clear name and choose who it is for.</p>
+              </div>
+            </div>
+            <div className="row g-3">
           <div className="col-12 col-md-6">
             <FormField
               id="title"
               label="Title"
+              placeholder="e.g. Morning Flow Yoga"
               required
               error={errors.title?.message}
               {...register('title')}
@@ -98,14 +106,15 @@ export function ClassForm({
             <FormField
               id="instructor"
               label="Instructor"
+              placeholder="e.g. Alex Morgan"
               required
               error={errors.instructor?.message}
               {...register('instructor')}
             />
           </div>
 
-          {/* Row 2: Type | Level | Day */}
-          <div className="col-12 col-md-4">
+          {/* Type and level belong with the class description and audience. */}
+          <div className="col-12 col-md-6">
             <FormField
               as="select"
               id="type"
@@ -120,7 +129,7 @@ export function ClassForm({
               ))}
             </FormField>
           </div>
-          <div className="col-12 col-md-4">
+          <div className="col-12 col-md-6">
             <FormField
               as="select"
               id="level"
@@ -135,7 +144,19 @@ export function ClassForm({
               ))}
             </FormField>
           </div>
-          <div className="col-12 col-md-4">
+            </div>
+          </section>
+
+          <section className="class-form__section" aria-labelledby="class-schedule-heading">
+            <div className="class-form__section-heading">
+              <span className="class-form__section-icon" aria-hidden="true"><i className="bi bi-calendar-week" /></span>
+              <div>
+                <h2 id="class-schedule-heading">Schedule and capacity</h2>
+                <p>Set when it runs and how many members can join.</p>
+              </div>
+            </div>
+            <div className="row g-3">
+          <div className="col-12 col-md-6">
             <FormField
               as="select"
               id="day"
@@ -151,8 +172,8 @@ export function ClassForm({
             </FormField>
           </div>
 
-          {/* Row 3: Start time | Duration | Capacity */}
-          <div className="col-12 col-md-4">
+          {/* Keep time and capacity together so scheduling can be checked at a glance. */}
+          <div className="col-12 col-md-6">
             <FormField
               id="startTime"
               label="Start time"
@@ -163,7 +184,7 @@ export function ClassForm({
               {...register('startTime')}
             />
           </div>
-          <div className="col-12 col-md-4">
+          <div className="col-12 col-md-6">
             <FormField
               id="durationMinutes"
               label="Duration (minutes)"
@@ -177,7 +198,7 @@ export function ClassForm({
               {...register('durationMinutes')}
             />
           </div>
-          <div className="col-12 col-md-4">
+          <div className="col-12 col-md-6">
             <FormField
               id="capacity"
               label="Capacity"
@@ -191,12 +212,23 @@ export function ClassForm({
               {...register('capacity')}
             />
           </div>
+            </div>
+          </section>
 
-          {/* Row 4: Location | Image URL */}
+          <section className="class-form__section class-form__section--wide" aria-labelledby="class-venue-heading">
+            <div className="class-form__section-heading">
+              <span className="class-form__section-icon" aria-hidden="true"><i className="bi bi-geo-alt" /></span>
+              <div>
+                <h2 id="class-venue-heading">Location and image</h2>
+                <p>Help members recognize the venue and class at a glance.</p>
+              </div>
+            </div>
+            <div className="row g-3">
           <div className="col-12 col-md-6">
             <FormField
               id="location"
               label="Location"
+              placeholder="e.g. Studio A"
               required
               error={errors.location?.message}
               {...register('location')}
@@ -218,14 +250,30 @@ export function ClassForm({
               <img
                 src={imageUrl}
                 alt="Preview of the class image"
-                className="rounded border mt-1"
-                style={{ maxHeight: 160, maxWidth: '100%', objectFit: 'cover' }}
+                className="class-form__image-preview mt-2"
                 onError={() => setPreviewError(true)}
               />
             )}
+            {imageUrl && previewError && (
+              <p className="class-form__preview-error mb-0 mt-2" role="status">
+                <i className="bi bi-exclamation-circle me-1" aria-hidden="true" />
+                Preview unavailable. Check the image link.
+              </p>
+            )}
           </div>
+            </div>
+          </section>
+        </div>
 
-          {/* Row 5: Description */}
+        <section className="class-form__section class-form__section--wide class-form__description" aria-labelledby="class-description-heading">
+          <div className="class-form__section-heading">
+            <span className="class-form__section-icon" aria-hidden="true"><i className="bi bi-chat-left-text" /></span>
+            <div>
+              <h2 id="class-description-heading">Class description</h2>
+              <p>Share what members can expect from this session.</p>
+            </div>
+          </div>
+          <div className="row g-3">
           <div className="col-12">
             <FormField
               as="textarea"
@@ -238,8 +286,8 @@ export function ClassForm({
               {...register('description')}
             />
           </div>
-
-        </div>
+          </div>
+        </section>
 
         {/* Server error */}
         {serverError && (
@@ -249,7 +297,7 @@ export function ClassForm({
         )}
 
         {/* Actions */}
-        <div className="d-flex align-items-center gap-3 mt-4 flex-wrap">
+        <div className="class-form__actions d-flex align-items-center gap-3 mt-4 flex-wrap">
           <Button
             type="submit"
             variant="primary"

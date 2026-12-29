@@ -74,15 +74,19 @@ export default function LoginPage() {
   return (
     <div className="container login-page">
       <div className="row justify-content-center login-page__row">
-        <div className="col-12 col-md-9 col-lg-6">
-          <div className="auth-login-card card mt-5">
-            <div className="card-body p-4 p-sm-5">
-              <div className="auth-login__brand" aria-hidden="true">
-                <span className="auth-login__brand-icon"><i className="bi bi-lightning-charge-fill" /></span>
-                <span>FitSlot account</span>
-              </div>
-              <h1 className="h3 fw-bold mb-2">Login</h1>
-              <p className="auth-login__intro mb-4">Welcome back. Sign in to manage your classes and bookings.</p>
+        <div className="col-12 col-md-10 col-xl-9">
+          <header className="auth-login__heading mb-4">
+            <span className="auth-login__brand-icon" aria-hidden="true"><i className="bi bi-lightning-charge-fill" /></span>
+            <div>
+              <span className="auth-login__eyebrow">FitSlot account</span>
+              <h1 className="h2 fw-bold mb-1">Login</h1>
+              <p className="auth-login__intro mb-0">Welcome back. Sign in to manage your classes and bookings.</p>
+            </div>
+          </header>
+          <div className="auth-login-card card">
+            <div className="card-body p-3 p-sm-4">
+              <div className="auth-login__content">
+                <div className="auth-login__form">
 
               {formError && (
                 <ErrorMessage message={formError} variant="block" />
@@ -138,9 +142,10 @@ export default function LoginPage() {
                   {isSubmitting ? 'Logging in…' : 'Log in'}
                 </Button>
               </form>
+                </div>
 
               {/* Demo accounts — lets the lecturer log in quickly */}
-              <section className="login-demo mt-4" aria-labelledby="login-demo-heading">
+              <section className="login-demo" aria-labelledby="login-demo-heading">
                 <div className="login-demo__body">
                   <h2 id="login-demo-heading" className="h6 fw-bold mb-1">Demo accounts</h2>
                   <p className="login-demo__hint small mb-3">
@@ -169,6 +174,7 @@ export default function LoginPage() {
                   ))}
                 </div>
               </section>
+              </div>
 
             </div>
           </div>

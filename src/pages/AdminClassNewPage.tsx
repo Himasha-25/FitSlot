@@ -36,22 +36,30 @@ export default function AdminClassNewPage() {
   }
 
   return (
-    <div className="container-lg py-3">
-      <Link to="/admin/classes" className="btn btn-link ps-0 mb-2">
+    <div className="admin-class-page container-xl py-4">
+      <Link to="/admin/classes" className="admin-class-page__back btn btn-link ps-0 mb-3">
         <i className="bi bi-arrow-left me-1" aria-hidden="true" />
         Back to classes
       </Link>
 
-      <h1 className="mb-4">Add a class</h1>
+      <header className="admin-class-page__heading mb-4">
+        <span className="admin-class-page__icon" aria-hidden="true"><i className="bi bi-plus-lg" /></span>
+        <div>
+          <h1 className="mb-1">Add a class</h1>
+          <p className="mb-0">Create a class listing members can understand and book with confidence.</p>
+        </div>
+      </header>
 
-      <ClassForm
-        minCapacity={1}
-        submitLabel="Create class"
-        isSubmitting={createMutation.isPending}
-        serverError={serverError}
-        onSubmit={handleSubmit}
-        onCancel={() => navigate('/admin/classes')}
-      />
+      <div className="admin-class-page__form-panel">
+        <ClassForm
+          minCapacity={1}
+          submitLabel="Create class"
+          isSubmitting={createMutation.isPending}
+          serverError={serverError}
+          onSubmit={handleSubmit}
+          onCancel={() => navigate('/admin/classes')}
+        />
+      </div>
     </div>
   )
 }

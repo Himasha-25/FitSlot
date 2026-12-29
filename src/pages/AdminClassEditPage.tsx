@@ -79,28 +79,36 @@ export default function AdminClassEditPage() {
   }
 
   return (
-    <div className="container-lg py-3">
-      <Link to="/admin/classes" className="btn btn-link ps-0 mb-2">
+    <div className="admin-class-page container-xl py-4">
+      <Link to="/admin/classes" className="admin-class-page__back btn btn-link ps-0 mb-3">
         <i className="bi bi-arrow-left me-1" aria-hidden="true" />
         Back to classes
       </Link>
 
-      <h1 className="mb-4">Edit class</h1>
+      <header className="admin-class-page__heading mb-4">
+        <span className="admin-class-page__icon" aria-hidden="true"><i className="bi bi-pencil-square" /></span>
+        <div>
+          <h1 className="mb-1">Edit class</h1>
+          <p className="mb-0">Update the schedule and details for {cls.title}.</p>
+        </div>
+      </header>
 
       {/*
         key={id} ensures the form remounts with fresh defaultValues if the
         user navigates directly between two edit pages without going via the list.
       */}
-      <ClassForm
-        key={id}
-        initialValues={initialValues}
-        minCapacity={cls.enrolled}
-        submitLabel="Save changes"
-        isSubmitting={updateMutation.isPending}
-        serverError={serverError}
-        onSubmit={handleSubmit}
-        onCancel={() => navigate('/admin/classes')}
-      />
+      <div className="admin-class-page__form-panel">
+        <ClassForm
+          key={id}
+          initialValues={initialValues}
+          minCapacity={cls.enrolled}
+          submitLabel="Save changes"
+          isSubmitting={updateMutation.isPending}
+          serverError={serverError}
+          onSubmit={handleSubmit}
+          onCancel={() => navigate('/admin/classes')}
+        />
+      </div>
     </div>
   )
 }
