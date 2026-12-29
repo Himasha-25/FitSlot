@@ -458,8 +458,11 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 }
 /* Inner content wrapper used when HeroVideo is active */
 .hero-section__inner {
-  padding: var(--space-8) var(--space-5);
-  position: relative; /* so the deco icon positions against this */
+  /* padding-block is owned by hero-video__content flex container;
+     keep only horizontal padding and relative positioning for the bolt icon */
+  padding-inline: var(--space-5);
+  position: relative;
+  width: 100%;
 }
 .hero-section__heading {
   /* Responsive font: 1.75rem on 375px → 3rem on 1280px */
@@ -518,6 +521,8 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 }
 .hero-cta {
   flex: 1 1 0;
+  /* width:100% gives max-width something to cap against when flex-grow fires */
+  width: 100%;
   min-width: 0;
   font-size: clamp(0.9375rem, 0.85rem + 0.5vw, 1.125rem);
   padding-inline: clamp(1rem, 0.6rem + 2vw, 1.75rem);
@@ -537,18 +542,24 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 /* From md up: cap width so buttons stay tidy on desktop */
 @media (min-width: 768px) {
   .hero-cta {
-    max-width: 220px;
+    max-width: 240px;
     min-height: 52px;
   }
 }
-/* Decorative icon cluster — aria-hidden */
+/* Decorative icon cluster — aria-hidden.
+   Anchored to lower-right so it can never be covered by the sticky pill. */
 .hero-section__deco {
-  font-size: clamp(3rem, 8vw, 5rem);
+  font-size: clamp(2rem, 5vw, 3.5rem);
   opacity: 0.12;
   color: var(--color-orange);
   pointer-events: none;
   user-select: none;
   line-height: 1;
+  /* Override the inline Bootstrap position utilities with lower-right anchor */
+  top: auto !important;
+  right: clamp(1rem, 5%, 4rem) !important;
+  bottom: clamp(1rem, 8%, 3rem);
+  padding: 0 !important;
 }
 /* Over the video scrim the deco icon is white so it stays visible */
 .hero-video__content .hero-section__deco {
@@ -801,10 +812,12 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
 }
 .site-header-container { pointer-events: none; }
 .site-header-pill {
-  --header-surface: rgba(71, 85, 105, 0.94);
-  --header-text: #FFFFFF;
-  --header-muted: #E2E8F0;
-  --header-border: #64748B;
+  /* Dark navy at 0.92 opacity — readable over bright video frames.
+     Solid fallback for browsers without backdrop-filter support. */
+  --header-surface: rgba(15, 23, 42, 0.92);
+  --header-text: #F1F5F9;
+  --header-muted: #CBD5E1;
+  --header-border: #475569;
   --header-hover: rgba(255, 255, 255, 0.1);
   --header-active: #FDBA74;
   --header-active-bg: rgba(251, 146, 60, 0.18);
@@ -824,8 +837,14 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
   color: var(--header-text);
   box-shadow: var(--header-shadow);
   pointer-events: auto;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+/* Solid fallback where backdrop-filter is unsupported */
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header-pill {
+    background: rgba(15, 23, 42, 0.97);
+  }
 }
 .site-header-sticky--scrolled .site-header-pill {
   height: 56px;
@@ -948,11 +967,17 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
   box-shadow: 0 0 0 2px var(--header-surface), 0 0 0 4px var(--header-text);
 }
 [data-bs-theme="dark"] .site-header-pill {
-  --header-surface: rgba(51, 65, 85, 0.94);
-  --header-border: #64748B;
+  /* Slightly deeper navy in dark mode */
+  --header-surface: rgba(17, 26, 46, 0.94);
+  --header-border: #475569;
   --header-shadow-scrolled: 0 16px 34px rgba(0, 0, 0, 0.42);
   border-color: var(--header-border);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  [data-bs-theme="dark"] .site-header-pill {
+    background: rgba(17, 26, 46, 0.99);
+  }
 }
 
 @media (max-width: 1199.98px) {

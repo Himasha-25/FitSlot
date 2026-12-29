@@ -3,8 +3,10 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
-  /* Stable height: matches hero-section padding rhythm, no layout shift */
-  min-height: clamp(320px, 45vw, 560px);
+  /* Fluid height: vh fallback first, then dvh for mobile browsers that
+     exclude the address bar. Never a fixed height so content is never clipped. */
+  min-height: clamp(420px, 62vh, 620px);
+  min-height: clamp(420px, 62dvh, 620px);
   /* Orange gradient fallback — shown before video loads and in poster mode */
   background: var(--hero-bg);
 }
@@ -32,10 +34,19 @@
   pointer-events: none;
 }
 
-/* Children (heading, CTA) sit above the scrim */
+/* Children (heading, CTA) sit above the scrim, centred vertically */
 .hero-video__content {
   position: relative;
   z-index: 1;
+  /* Fill the hero so flex centering works against the full min-height */
+  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  /* Comfortable breathing room; clamp keeps it proportional */
+  padding-block: clamp(2rem, 6vw, 4.5rem);
 }
 
 /* Poster fallback image — same geometry as the video */

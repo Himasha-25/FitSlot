@@ -49,7 +49,7 @@ export function StatCard({
           <span className="stat-card__live-text">Live</span>
         </div>
       )}
-      <div className="card-body d-flex align-items-center gap-3 p-0">
+      <div className="card-body d-flex align-items-start gap-3 p-0">
         <div className="stat-card__tile flex-shrink-0" aria-hidden="true">
           <i className={`bi ${icon}`} />
         </div>

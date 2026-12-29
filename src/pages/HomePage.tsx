@@ -251,7 +251,7 @@ export default function HomePage() {
       <section className="hero-section mb-5" aria-labelledby={heroId}>
         <HeroVideo sources={HERO_SOURCES} poster={HERO_POSTER}>
           <div className="hero-section__inner text-center">
-            <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3 hero-section__deco--float" aria-hidden="true">
+            <div className="hero-section__deco position-absolute end-0 hero-section__deco--float" aria-hidden="true">
               <i className="bi bi-lightning-charge-fill" />
             </div>
             <h1 id={heroId} className="hero-section__heading mb-3">

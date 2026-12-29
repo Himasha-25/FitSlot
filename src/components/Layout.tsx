@@ -42,7 +42,7 @@ export default function Layout() {
             </main>
           }
         >
-          <main id="main-content" className="container py-4 flex-grow-1 page-enter" key={location.pathname}>
+          <main id="main-content" className="container pt-4 flex-grow-1 page-enter" key={location.pathname}>
             <Outlet />
           </main>
         </Suspense>
