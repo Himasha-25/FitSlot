@@ -51,23 +51,20 @@ describe('TrainersPage', () => {
 
   it('type filter narrows the list to matching instructors', () => {
     renderPage()
-    const select = screen.getByRole('combobox', { name: /filter by class type/i })
-    fireEvent.change(select, { target: { value: 'HIIT' } })
+    fireEvent.click(screen.getByRole('button', { name: /HIIT/ }))
     expect(screen.getByRole('heading', { name: 'Aaron Blake' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Sarah Mitchell' })).not.toBeInTheDocument()
   })
 
   it('shows empty state when no instructor matches the selected type', () => {
     renderPage()
-    const select = screen.getByRole('combobox', { name: /filter by class type/i })
-    fireEvent.change(select, { target: { value: 'Spin' } })
+    fireEvent.click(screen.getByRole('button', { name: /Spin/ }))
     expect(screen.getByText(/No trainers teach Spin/i)).toBeInTheDocument()
   })
 
   it('empty state action resets the filter', () => {
     renderPage()
-    const select = screen.getByRole('combobox', { name: /filter by class type/i })
-    fireEvent.change(select, { target: { value: 'Spin' } })
+    fireEvent.click(screen.getByRole('button', { name: /Spin/ }))
     fireEvent.click(screen.getByRole('button', { name: /show all trainers/i }))
     expect(screen.getByRole('heading', { name: 'Aaron Blake' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Sarah Mitchell' })).toBeInTheDocument()

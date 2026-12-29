@@ -30,7 +30,16 @@ describe('InstructorCard', () => {
 
   it('shows the types the instructor teaches', () => {
     renderCard()
-    expect(screen.getByText(/Teaches Pilates, Yoga/i)).toBeInTheDocument()
+    expect(screen.getByText('Pilates')).toBeInTheDocument()
+    expect(screen.getByText('Yoga')).toBeInTheDocument()
+  })
+
+  it('shows the trainer statistics with final values available to screen readers', () => {
+    renderCard()
+    expect(screen.getByText('3')).toBeInTheDocument()
+    expect(screen.getByText('6')).toBeInTheDocument()
+    expect(screen.getByText('classes a week')).toBeInTheDocument()
+    expect(screen.getByText('spots open')).toBeInTheDocument()
   })
 
   it('link points to /classes?q=Sarah%20Mitchell', () => {

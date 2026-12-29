@@ -3,6 +3,15 @@ import type { FitnessClass, ClassType, ClassLevel, Day } from '../types'
 // ── Option lists ─────────────────────────────────────────────────────────────
 
 export const CLASS_TYPES: ClassType[] = ['Yoga', 'HIIT', 'Pilates', 'Spin', 'Strength', 'Zumba']
+
+export const CLASS_TYPE_ICONS: Record<ClassType, string> = {
+  Yoga: 'bi-peace',
+  HIIT: 'bi-lightning-charge',
+  Pilates: 'bi-person-arms-up',
+  Spin: 'bi-bicycle',
+  Strength: 'bi-trophy',
+  Zumba: 'bi-music-note-beamed',
+}
 export const CLASS_LEVELS: ClassLevel[] = ['Beginner', 'Intermediate', 'Advanced']
 export const CLASS_DAYS: Day[] = [
   'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',

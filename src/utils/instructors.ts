@@ -1,5 +1,5 @@
 import type { FitnessClass, ClassType, Day } from '../types'
-import { CLASS_DAYS } from './classFilters'
+import { CLASS_DAYS, CLASS_TYPES } from './classFilters'
 
 export interface Instructor {
   name: string
@@ -9,6 +9,19 @@ export interface Instructor {
   days: Day[]
   levels: FitnessClass['level'][]
   nextOpenSpots: number
+}
+
+/** Count distinct trainers who teach each class type, including zero-count types. */
+export function countTrainersByType(instructors: readonly Instructor[]): Record<ClassType, number> {
+  const counts = Object.fromEntries(
+    CLASS_TYPES.map((type) => [type, 0]),
+  ) as Record<ClassType, number>
+
+  for (const instructor of instructors) {
+    for (const type of instructor.types) counts[type] += 1
+  }
+
+  return counts
 }
 
 /** Two-letter initials from a full name. Handles one-word names and extra spaces. */

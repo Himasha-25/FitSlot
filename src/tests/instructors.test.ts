@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getInitials, getInstructors, getAvatarColorIndex } from '../utils/instructors'
+import { countTrainersByType, getInitials, getInstructors, getAvatarColorIndex } from '../utils/instructors'
 import type { FitnessClass } from '../types'
 
 // ── getInitials ───────────────────────────────────────────────────────────────
@@ -99,5 +99,16 @@ describe('getInstructors', () => {
     const copy = [...classes]
     getInstructors(classes)
     expect(classes).toEqual(copy)
+  })
+})
+
+describe('countTrainersByType', () => {
+  it('counts trainers per type, includes zero-count types, and does not mutate', () => {
+    const instructors = getInstructors(classes)
+    const before = structuredClone(instructors)
+    const counts = countTrainersByType(instructors)
+
+    expect(counts).toEqual({ Yoga: 1, HIIT: 1, Pilates: 1, Spin: 0, Strength: 0, Zumba: 0 })
+    expect(instructors).toEqual(before)
   })
 })

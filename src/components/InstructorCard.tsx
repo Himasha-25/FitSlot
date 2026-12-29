@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
+import type { CSSProperties } from 'react'
 import type { Instructor } from '../types'
 import { getAvatarColorIndex } from '../utils/instructors'
+import { CLASS_TYPE_ICONS } from '../utils/classFilters'
+import { AnimatedNumber } from './AnimatedNumber'
 
 export interface InstructorCardProps {
   instructor: Instructor
@@ -24,29 +27,31 @@ export function InstructorCard({ instructor }: InstructorCardProps) {
   const { name, initials, classCount, types, days, nextOpenSpots } = instructor
   const avatarBg = AVATAR_PALETTE[getAvatarColorIndex(name, AVATAR_PALETTE.length)]
   const href = `/classes?q=${encodeURIComponent(name)}`
+  const accentStyle = { '--trainer-accent': avatarBg } as CSSProperties
 
   return (
-    <article className="instructor-card d-flex flex-column h-100">
+    <article className="instructor-card d-flex flex-column h-100" style={accentStyle}>
+      <div className="instructor-card__banner" aria-hidden="true" />
       <div className="instructor-card__body flex-grow-1 d-flex flex-column align-items-center text-center gap-3 p-4">
-        {/* Avatar */}
-        <div
-          className="instructor-card__avatar"
-          style={{ background: avatarBg }}
-          aria-hidden="true"
-        >
-          {initials}
+        <div className="instructor-card__avatar-wrap" aria-hidden="true">
+          <div className="instructor-card__avatar">{initials}</div>
         </div>
 
         {/* Name */}
         <h3 className="instructor-card__name mb-0">{name}</h3>
 
-        {/* Types */}
-        <p className="instructor-card__types mb-0">
-          Teaches {types.join(', ')}
-        </p>
+        {/* Each speciality remains text-labelled; its icon is decorative. */}
+        <div className="instructor-card__types" aria-label={`Teaches ${types.join(', ')}`}>
+          {types.map((type) => (
+            <span className="instructor-card__type" key={type}>
+              <i className={`bi ${CLASS_TYPE_ICONS[type]}`} aria-hidden="true" />
+              {type}
+            </span>
+          ))}
+        </div>
 
         {/* Day pills */}
-        <div className="d-flex flex-wrap justify-content-center gap-1" aria-label="Days teaching">
+        <div className="instructor-card__days" aria-label="Days teaching">
           {days.map((d) => (
             <span key={d} className="instructor-card__day-pill">
               {shortDay(d)}
@@ -55,13 +60,22 @@ export function InstructorCard({ instructor }: InstructorCardProps) {
         </div>
 
         {/* Stats */}
-        <div className="instructor-card__stats d-flex flex-column gap-1 mt-auto">
-          <span>
-            <strong>{classCount}</strong> {classCount === 1 ? 'class' : 'classes'} a week
-          </span>
-          <span className="instructor-card__spots">
-            {nextOpenSpots} {nextOpenSpots === 1 ? 'spot' : 'spots'} open across their classes
-          </span>
+        <div className="instructor-card__stats mt-auto" aria-label="Trainer statistics">
+          <div className="instructor-card__stat">
+            <span className="instructor-card__stat-icon" aria-hidden="true"><i className="bi bi-calendar-week" /></span>
+            <span className="instructor-card__stat-copy">
+              <strong><AnimatedNumber value={classCount} /></strong>
+              <span>{classCount === 1 ? 'class a week' : 'classes a week'}</span>
+            </span>
+          </div>
+          <span className="instructor-card__stat-divider" aria-hidden="true" />
+          <div className="instructor-card__stat">
+            <span className="instructor-card__stat-icon" aria-hidden="true"><i className="bi bi-unlock" /></span>
+            <span className="instructor-card__stat-copy">
+              <strong><AnimatedNumber value={nextOpenSpots} /></strong>
+              <span>{nextOpenSpots === 1 ? 'spot open' : 'spots open'}</span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -69,10 +83,11 @@ export function InstructorCard({ instructor }: InstructorCardProps) {
       <div className="instructor-card__footer p-3 pt-0">
         <Link
           to={href}
-          className="btn btn-outline-primary w-100"
+          className="btn instructor-card__link w-100"
           aria-label={`View classes by ${name}`}
         >
-          View classes
+          <span>View classes</span>
+          <i className="bi bi-arrow-right" aria-hidden="true" />
         </Link>
       </div>
     </article>

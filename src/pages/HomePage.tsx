@@ -13,7 +13,7 @@ import { TypeMarquee } from '../components/TypeMarquee'
 import { HeroVideo } from '../components/HeroVideo'
 import { StatCard } from '../components/StatCard'
 import { AnimatedNumber } from '../components/AnimatedNumber'
-import { CLASS_TYPES } from '../utils/classFilters'
+import { CLASS_TYPES, CLASS_TYPE_ICONS } from '../utils/classFilters'
 import {
   getUpcomingClasses,
   countClassesOnDay,
@@ -37,15 +37,6 @@ const HERO_POSTER = 'media/hero-poster.jpg'
 
 function formatClassTime(date: Date): string {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-}
-
-const TYPE_ICONS: Record<string, string> = {
-  Yoga:     'bi-peace',
-  HIIT:     'bi-lightning-charge',
-  Pilates:  'bi-person-arms-up',
-  Spin:     'bi-bicycle',
-  Strength: 'bi-trophy',
-  Zumba:    'bi-music-note-beamed',
 }
 
 // ── Memoised stats section — only re-renders when classes/user/now change ──
@@ -340,7 +331,7 @@ export default function HomePage() {
           types={CLASS_TYPES.map((type) => ({
             type,
             count: isLoading ? 0 : (typeCount[type] ?? 0),
-            iconClass: TYPE_ICONS[type],
+            iconClass: CLASS_TYPE_ICONS[type],
           }))}
         />
       </Reveal>

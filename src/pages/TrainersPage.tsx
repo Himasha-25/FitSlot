@@ -4,8 +4,8 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { InstructorCard } from '../components/InstructorCard'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
-import { getInstructors } from '../utils/instructors'
-import { CLASS_TYPES } from '../utils/classFilters'
+import { countTrainersByType, getInstructors } from '../utils/instructors'
+import { CLASS_TYPES, CLASS_TYPE_ICONS } from '../utils/classFilters'
 import type { ClassType } from '../types'
 
 export default function TrainersPage() {
@@ -13,6 +13,7 @@ export default function TrainersPage() {
 
   const { data: classes, isLoading, isError, refetch } = useClasses()
   const [typeFilter, setTypeFilter] = useState<ClassType | ''>('')
+  const [poppedFilter, setPoppedFilter] = useState<ClassType | 'all' | null>(null)
 
   const allInstructors = useMemo(
     () => getInstructors(classes ?? []),
@@ -28,6 +29,12 @@ export default function TrainersPage() {
   )
 
   const totalClasses = classes?.length ?? 0
+  const trainerCounts = useMemo(() => countTrainersByType(allInstructors), [allInstructors])
+
+  function selectType(type: ClassType | '') {
+    setTypeFilter(type)
+    setPoppedFilter(type || 'all')
+  }
 
   if (isLoading) {
     return (
@@ -73,22 +80,49 @@ export default function TrainersPage() {
         {allInstructors.length} instructor{allInstructors.length !== 1 ? 's' : ''} teaching {totalClasses} weekly class{totalClasses !== 1 ? 'es' : ''}
       </p>
 
-      {/* Type filter */}
-      <div className="mb-4" style={{ maxWidth: 260 }}>
-        <label htmlFor="trainer-type-filter" className="form-label">Filter by class type</label>
-        <select
-          id="trainer-type-filter"
-          className="form-select"
-          style={{ minHeight: 44 }}
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value as ClassType | '')}
-        >
-          <option value="">All types</option>
-          {CLASS_TYPES.map((t) => (
-            <option key={t} value={t}>{t}</option>
+      {/* Type chips keep the complete filter operable without a dropdown. */}
+      <section className="trainer-filter mb-4" aria-labelledby="trainer-filter-label">
+        <div className="trainer-filter__heading">
+          <h2 id="trainer-filter-label" className="trainer-filter__label">
+            <i className="bi bi-funnel" aria-hidden="true" />
+            Filter by class type
+          </h2>
+          {typeFilter && (
+            <button type="button" className="trainer-filter__clear" onClick={() => selectType('')}>
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="trainer-filter__chips" role="group" aria-labelledby="trainer-filter-label">
+          <button
+            type="button"
+            className={`trainer-filter__chip${typeFilter === '' ? ' is-selected' : ''}${poppedFilter === 'all' ? ' is-popped' : ''}`}
+            aria-pressed={typeFilter === ''}
+            onAnimationEnd={() => setPoppedFilter(null)}
+            onClick={() => selectType('')}
+          >
+            <i className="bi bi-grid" aria-hidden="true" />
+            <span>All</span>
+            <span className="trainer-filter__count">{allInstructors.length}</span>
+            {typeFilter === '' && <i className="bi bi-check2 trainer-filter__check" aria-hidden="true" />}
+          </button>
+          {CLASS_TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              className={`trainer-filter__chip${typeFilter === type ? ' is-selected' : ''}${poppedFilter === type ? ' is-popped' : ''}`}
+              aria-pressed={typeFilter === type}
+              onAnimationEnd={() => setPoppedFilter(null)}
+              onClick={() => selectType(type)}
+            >
+              <i className={`bi ${CLASS_TYPE_ICONS[type]}`} aria-hidden="true" />
+              <span>{type}</span>
+              <span className="trainer-filter__count">{trainerCounts[type]}</span>
+              {typeFilter === type && <i className="bi bi-check2 trainer-filter__check" aria-hidden="true" />}
+            </button>
           ))}
-        </select>
-      </div>
+        </div>
+      </section>
 
       {/* Visually hidden h2 bridges h1 → h3 (InstructorCard names) */}
       <h2 className="visually-hidden">Trainer list</h2>
@@ -96,6 +130,7 @@ export default function TrainersPage() {
       {/* Live results count */}
       <p className="text-muted small mb-3" aria-live="polite" aria-atomic="true">
         {instructors.length} trainer{instructors.length !== 1 ? 's' : ''}
+        {typeFilter && ` teach${instructors.length === 1 ? 'es' : ''} ${typeFilter}`}
       </p>
 
       {/* Empty state */}
