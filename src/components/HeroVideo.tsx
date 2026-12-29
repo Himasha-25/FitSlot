@@ -13,26 +13,22 @@ export interface HeroVideoProps {
   children: React.ReactNode
 }
 
-/** Reads reduced-motion preference once at call time. */
-function getPrefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
-
 export function HeroVideo({ sources, poster, children }: HeroVideoProps) {
   const base = import.meta.env.BASE_URL
 
-  const autoplay = shouldAutoplayVideo({
-    prefersReducedMotion: getPrefersReducedMotion(),
-    ...getConnectionInfo(),
-    isNarrowScreen: typeof window !== 'undefined' && window.innerWidth < 576,
-  })
+  // Compute autoplay eligibility once at render time.
+  // All window checks are safe here — this runs only in the browser.
+  const autoplay =
+    typeof window !== 'undefined' &&
+    shouldAutoplayVideo({
+      prefersReducedMotion:
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      ...getConnectionInfo(),
+      isNarrowScreen: window.innerWidth < 576,
+    })
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  // true = show poster (either no-autoplay mode, or video errored)
   const [usePoster, setUsePoster] = useState(!autoplay)
 
   useEffect(() => {
@@ -42,29 +38,52 @@ export function HeroVideo({ sources, poster, children }: HeroVideoProps) {
     if (!video) return
 
     let active = true
+    // Track whether we should be playing (user hasn't caused a policy block)
+    let shouldPlay = true
 
-    video.play().catch((err: unknown) => {
-      // AbortError means a pause() interrupted play() — not a policy block.
-      // Only fall back to poster for genuine policy rejections.
-      if (active && err instanceof DOMException && err.name !== 'AbortError') {
+    const tryPlay = () => {
+      if (!active || !shouldPlay) return
+      video.play().catch((err: unknown) => {
+        if (!active) return
+        // AbortError = interrupted by pause(), not a policy block — ignore
+        if (err instanceof DOMException && err.name === 'AbortError') return
+        // Any other error (NotAllowedError, NotSupportedError) = fall back to poster
+        shouldPlay = false
         setUsePoster(true)
-      }
-    })
+      })
+    }
 
+    // Pause when tab hidden, resume when visible
     const handleVisibility = () => {
       if (!active) return
       if (document.visibilityState === 'hidden') {
         video.pause()
       } else {
-        video.play().catch(() => { /* tab re-focus: ignore */ })
+        tryPlay()
       }
     }
 
+    // Pause when scrolled off-screen, resume when back in view
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!active) return
+        if (entries[0].isIntersecting) {
+          tryPlay()
+        } else {
+          video.pause()
+        }
+      },
+      { threshold: 0 },
+    )
+
+    tryPlay()
     document.addEventListener('visibilitychange', handleVisibility)
+    observer.observe(video)
 
     return () => {
       active = false
       document.removeEventListener('visibilitychange', handleVisibility)
+      observer.disconnect()
     }
   }, [autoplay])
 
@@ -73,7 +92,6 @@ export function HeroVideo({ sources, poster, children }: HeroVideoProps) {
   return (
     <div className="hero-video">
       {usePoster ? (
-        /* Poster-only mode: no video element, no download */
         <img
           src={posterUrl}
           alt=""
@@ -103,10 +121,7 @@ export function HeroVideo({ sources, poster, children }: HeroVideoProps) {
         </video>
       )}
 
-      {/* Scrim: dark gradient over video/poster for text contrast */}
       <div className="hero-video__scrim" aria-hidden="true" />
-
-      {/* Hero content (heading, CTA) sits above the scrim */}
       <div className="hero-video__content">{children}</div>
     </div>
   )

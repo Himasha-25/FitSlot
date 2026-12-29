@@ -32,10 +32,17 @@ describe('HeroVideo', () => {
     // Default: wide screen, no reduced motion
     setMatchMedia(false)
     setInnerWidth(1280)
+
+    // Stub IntersectionObserver — must be a real constructor
+    const observe    = vi.fn()
+    const disconnect = vi.fn()
+    function MockIO() { return { observe, disconnect, unobserve: vi.fn() } }
+    vi.stubGlobal('IntersectionObserver', MockIO)
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   // Case 1: reduced motion → no <video>, poster shown ─────────────────────────
