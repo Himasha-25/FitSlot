@@ -484,6 +484,9 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   color: #fff;
   border: 2px solid rgba(255, 255, 255, 0.75);
   border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 .hero-section__login-btn:hover,
 .hero-section__login-btn:focus-visible {
@@ -494,6 +497,49 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 /* Welcome-back span over scrim */
 .hero-section__welcome {
   color: #E2E8F0;
+}
+/* ── Hero CTA button group ───────────────────────────────────────────────── */
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+/* Below 360px: stack full-width, centred */
+@media (max-width: 359.98px) {
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: center;
+  }
+  .hero-cta {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+.hero-cta {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: clamp(0.9375rem, 0.85rem + 0.5vw, 1.125rem);
+  padding-inline: clamp(1rem, 0.6rem + 2vw, 1.75rem);
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  white-space: normal;
+  text-wrap: balance;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+.hero-cta i {
+  font-size: 1em;
+}
+/* From md up: cap width so buttons stay tidy on desktop */
+@media (min-width: 768px) {
+  .hero-cta {
+    max-width: 220px;
+    min-height: 52px;
+  }
 }
 /* Decorative icon cluster — aria-hidden */
 .hero-section__deco {

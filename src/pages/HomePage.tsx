@@ -103,16 +103,16 @@ export default function HomePage() {
             <p className="hero-section__sub mb-4">
               Browse and book fitness classes that fit your week.
             </p>
-            <div className="d-flex gap-3 justify-content-center flex-wrap">
-              <Link to="/classes" className="btn btn-primary btn-lg">
+            <div className="hero-cta-group">
+              <Link to="/classes" className="btn btn-primary hero-cta">
                 Browse classes
               </Link>
               {user ? (
-                <span className="btn btn-lg pe-none hero-section__welcome">
+                <span className="btn pe-none hero-section__welcome hero-cta">
                   Welcome back, {user.name}
                 </span>
               ) : (
-                <Link to="/login" className="btn btn-lg hero-section__login-btn">
+                <Link to="/login" className="btn hero-section__login-btn hero-cta">
                   Log in
                 </Link>
               )}
