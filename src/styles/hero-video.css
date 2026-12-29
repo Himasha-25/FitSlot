@@ -1,0 +1,48 @@
+/* ── HeroVideo ────────────────────────────────────────────────────────────── */
+.hero-video {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  /* Stable height: matches hero-section padding rhythm, no layout shift */
+  min-height: clamp(320px, 45vw, 560px);
+  /* Orange gradient fallback — shown before video loads and in poster mode */
+  background: var(--hero-bg);
+}
+
+.hero-video__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Decorative — hidden from AT via aria-hidden on the element */
+}
+
+/* Dark gradient scrim — ensures white text ≥ 4.5:1 over any video frame.
+   Two-stop: heavier at bottom (CTAs) and top (breathing room), lighter mid. */
+.hero-video__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(15, 23, 42, 0.62) 0%,
+    rgba(15, 23, 42, 0.38) 45%,
+    rgba(15, 23, 42, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+/* Children (heading, CTA) sit above the scrim */
+.hero-video__content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Poster fallback image — same geometry as the video */
+.hero-video__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

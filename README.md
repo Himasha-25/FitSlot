@@ -90,6 +90,32 @@ Set `VITE_TOKEN_TTL_SECONDS=70` in a local `.env` file, log in, and within ~70 s
 
 ---
 
+## Media credits
+
+### Hero background video
+
+| Field | Value |
+|---|---|
+| Title | [VIDEO TITLE] |
+| Author | [AUTHOR] |
+| Source URL | [SOURCE URL] |
+| License | [LICENSE] |
+
+The video is encoded as a silent 8-second loop at 1280 px wide, using H.264 (MP4) and VP9 (WebM) for broad browser compatibility.
+
+### File sizes (`public/media/`)
+
+| File | Size |
+|---|---|
+| `hero.mp4` | 299 KB |
+| `hero.webm` | 227 KB |
+| `hero-poster.jpg` | 43 KB |
+| **Combined** | **569 KB** |
+
+> Combined size is 569 KB, well under the 4 MB threshold.
+
+---
+
 ## Reflection
 
 <!-- 250–400 words — write after completing the project -->

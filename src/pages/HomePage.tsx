@@ -9,6 +9,7 @@ import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Reveal } from '../components/Reveal'
 import { TypeMarquee } from '../components/TypeMarquee'
+import { HeroVideo } from '../components/HeroVideo'
 import { useCountUp } from '../hooks/useCountUp'
 import { CLASS_TYPES } from '../utils/classFilters'
 import {
@@ -17,6 +18,12 @@ import {
   getWeekdayName,
   countClassesByType,
 } from '../utils/homeStats'
+
+const HERO_SOURCES = [
+  { src: 'media/hero.webm', type: 'video/webm' },
+  { src: 'media/hero.mp4',  type: 'video/mp4' },
+]
+const HERO_POSTER = 'media/hero-poster.jpg'
 
 const TYPE_ICONS: Record<string, string> = {
   Yoga:     'bi-peace',
@@ -82,31 +89,35 @@ export default function HomePage() {
   return (
     <>
       {/* ── a) Hero — NOT wrapped in Reveal; above the fold, LCP element ── */}
-      <section className="hero-section mb-5 text-center position-relative overflow-hidden" aria-labelledby={heroId}>
-        <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3 hero-section__deco--float" aria-hidden="true">
-          <i className="bi bi-lightning-charge-fill" />
-        </div>
+      <section className="hero-section mb-5" aria-labelledby={heroId}>
+        <HeroVideo sources={HERO_SOURCES} poster={HERO_POSTER}>
+          <div className="hero-section__inner text-center">
+            <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3 hero-section__deco--float" aria-hidden="true">
+              <i className="bi bi-lightning-charge-fill" />
+            </div>
 
-        <h1 id={heroId} className="hero-section__heading mb-3">
-          Find your slot.<br />Own your workout.
-        </h1>
-        <p className="hero-section__sub mb-4">
-          Browse and book fitness classes that fit your week.
-        </p>
-        <div className="d-flex gap-3 justify-content-center flex-wrap">
-          <Link to="/classes" className="btn btn-primary btn-lg">
-            Browse classes
-          </Link>
-          {user ? (
-            <span className="btn btn-lg pe-none" style={{ color: 'var(--color-muted)' }}>
-              Welcome back, {user.name}
-            </span>
-          ) : (
-            <Link to="/login" className="btn btn-outline-secondary btn-lg">
-              Log in
-            </Link>
-          )}
-        </div>
+            <h1 id={heroId} className="hero-section__heading mb-3">
+              Find your slot.<br />Own your workout.
+            </h1>
+            <p className="hero-section__sub mb-4">
+              Browse and book fitness classes that fit your week.
+            </p>
+            <div className="d-flex gap-3 justify-content-center flex-wrap">
+              <Link to="/classes" className="btn btn-primary btn-lg">
+                Browse classes
+              </Link>
+              {user ? (
+                <span className="btn btn-lg pe-none hero-section__welcome">
+                  Welcome back, {user.name}
+                </span>
+              ) : (
+                <Link to="/login" className="btn btn-lg hero-section__login-btn">
+                  Log in
+                </Link>
+              )}
+            </div>
+          </div>
+        </HeroVideo>
       </section>
 
       {/* ── b) Stats strip ──────────────────────────────────────────────── */}

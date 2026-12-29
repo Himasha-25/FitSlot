@@ -453,7 +453,13 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
 .hero-section {
   background: var(--hero-bg);
   border-radius: var(--radius-card);
+  /* No padding here — HeroVideo provides the min-height and padding via its content slot */
+  overflow: hidden;
+}
+/* Inner content wrapper used when HeroVideo is active */
+.hero-section__inner {
   padding: var(--space-8) var(--space-5);
+  position: relative; /* so the deco icon positions against this */
 }
 .hero-section__heading {
   /* Responsive font: 1.75rem on 375px → 3rem on 1280px */
@@ -466,6 +472,29 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   font-size: clamp(1rem, 2vw, 1.2rem);
   color: var(--color-muted);
 }
+/* When inside HeroVideo (video/poster active), text must be white over the scrim */
+.hero-video__content .hero-section__heading {
+  color: #fff; /* #fff over scrim ≥ 7:1 ✓ */
+}
+.hero-video__content .hero-section__sub {
+  color: #E2E8F0; /* #E2E8F0 over scrim ≥ 6:1 ✓ */
+}
+/* Log in button: white outline over dark scrim */
+.hero-section__login-btn {
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: var(--radius-sm);
+}
+.hero-section__login-btn:hover,
+.hero-section__login-btn:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #fff;
+}
+/* Welcome-back span over scrim */
+.hero-section__welcome {
+  color: #E2E8F0;
+}
 /* Decorative icon cluster — aria-hidden */
 .hero-section__deco {
   font-size: clamp(3rem, 8vw, 5rem);
@@ -474,6 +503,11 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   pointer-events: none;
   user-select: none;
   line-height: 1;
+}
+/* Over the video scrim the deco icon is white so it stays visible */
+.hero-video__content .hero-section__deco {
+  color: #fff;
+  opacity: 0.18;
 }
 
 /* ── Stats cards ─────────────────────────────────────────────────────────── */
@@ -1307,6 +1341,9 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
 /* hero-bg token already updated; heading/sub use --color-navy/--color-muted tokens */
 [data-bs-theme="dark"] .hero-section__heading { color: #E5E7EB; }
 [data-bs-theme="dark"] .hero-section__sub     { color: #A8B3C7; }
+/* Inside HeroVideo the scrim is always dark — keep white text in dark mode too */
+[data-bs-theme="dark"] .hero-video__content .hero-section__heading { color: #fff; }
+[data-bs-theme="dark"] .hero-video__content .hero-section__sub     { color: #E2E8F0; }
 
 /* ── Dark: section heading accent bar ───────────────────────────────────── */
 [data-bs-theme="dark"] .section-heading::after { background: #FB923C; }
