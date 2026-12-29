@@ -1,8 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { useScrolled } from '../hooks/useScrolled'
+import { useScrollLock } from '../hooks/useScrollLock'
+import { useInertWhileOpen } from '../hooks/useInertWhileOpen'
 import { useThemeStore } from '../store/themeStore'
 import { getNavLinks } from '../routes/navLinks'
 import { Button } from './ui/Button'
@@ -30,6 +33,10 @@ export default function Header() {
   const role = user?.role ?? null
   const navLinks = getNavLinks('primary', user)
 
+  // Lock body scroll and make page content inert while the mobile menu is open
+  useScrollLock(menuOpen)
+  useInertWhileOpen(menuOpen)
+
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
     const query = window.matchMedia('(max-width: 1199.98px)')
@@ -38,6 +45,7 @@ export default function Header() {
     return () => query.removeEventListener('change', updateViewport)
   }, [])
 
+  // Escape key closes the menu
   useEffect(() => {
     if (!menuOpen) return
     function onKeyDown(event: KeyboardEvent) {
@@ -50,15 +58,15 @@ export default function Header() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [menuOpen])
 
+  // Close menu when viewport grows past the xl breakpoint (rotation / resize)
   useEffect(() => {
-    if (!menuOpen) return
-    function onPointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
-        setMenuOpenForLocation(null)
-      }
+    if (!menuOpen || typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(min-width: 1200px)')
+    function onDesktop(e: MediaQueryListEvent) {
+      if (e.matches) setMenuOpenForLocation(null)
     }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
+    query.addEventListener('change', onDesktop)
+    return () => query.removeEventListener('change', onDesktop)
   }, [menuOpen])
 
   function handleLogout() {
@@ -112,6 +120,18 @@ export default function Header() {
       className={`site-header-sticky${scrolled ? ' site-header-sticky--scrolled' : ''}`}
     >
       <span className="visually-hidden" aria-live="polite" aria-atomic="true">{announcement}</span>
+
+      {/* Backdrop rendered via portal onto body so it sits outside the header's
+          stacking context — prevents backdrop-filter from blurring the navbar itself. */}
+      {menuOpen && createPortal(
+        <div
+          className="mobile-nav-backdrop"
+          aria-hidden="true"
+          onClick={() => setMenuOpenForLocation(null)}
+        />,
+        document.body,
+      )}
+
       <div className="container site-header-container">
         <div className="site-header-pill">
           <Link to="/" className="brand-wordmark site-header__brand" aria-label="FitSlot home">

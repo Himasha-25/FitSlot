@@ -939,6 +939,43 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
   .site-header__mobile-account > .site-header__link { justify-content: flex-start; }
   .site-header__mobile-account .site-header__cta { width: 100%; }
 }
+/* ── Mobile nav backdrop ─────────────────────────────────────────────────── */
+/* Sits above page content (z 1029) but below the header pill (z 1030).
+   touch-action: none stops scroll chaining on touch devices. */
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1029;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  touch-action: none;
+  overscroll-behavior: contain;
+  /* Instant by default; fade added below under no-preference */
+}
+/* Fallback: where backdrop-filter is unsupported use a darker solid colour */
+@supports not (backdrop-filter: blur(1px)) {
+  .mobile-nav-backdrop {
+    background: rgba(15, 23, 42, 0.72);
+  }
+}
+[data-bs-theme="dark"] .mobile-nav-backdrop {
+  background: rgba(2, 6, 12, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  [data-bs-theme="dark"] .mobile-nav-backdrop {
+    background: rgba(2, 6, 12, 0.82);
+  }
+}
+/* Only show the backdrop below xl */
+@media (min-width: 1200px) {
+  .mobile-nav-backdrop { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 1200px) {
     .site-header-pill { transition: height var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out); }
@@ -952,6 +989,14 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
     @keyframes hamburger-icon-in {
       from { opacity: 0; transform: rotate(-45deg) scale(0.7); }
       to { opacity: 1; transform: rotate(0) scale(1); }
+    }
+    /* Backdrop fade: opacity only (blur radius does not animate to avoid jank) */
+    .mobile-nav-backdrop {
+      animation: mobile-backdrop-in 200ms var(--ease-out) both;
+    }
+    @keyframes mobile-backdrop-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
     }
   }
 }

@@ -9,6 +9,7 @@ export default function RefreshBanner() {
       className="alert alert-warning mb-0 rounded-0 text-center d-flex align-items-center justify-content-center gap-2
                  py-1 py-sm-2 small"
       role="status"
+      data-refresh-banner
     >
       {/* Short text on mobile, full text from sm up */}
       <span>
