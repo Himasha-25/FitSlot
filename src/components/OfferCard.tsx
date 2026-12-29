@@ -7,10 +7,10 @@ interface Props {
 
 export function OfferCard({ offer }: Props) {
   return (
-    <div className="card h-100 border-0 shadow-sm">
+    <div className="current-offer-card card h-100 border-0 shadow-sm">
       <div className="card-body d-flex flex-column gap-3 p-4">
         <div
-          className="d-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10"
+          className="current-offer-card__icon d-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10"
           style={{ width: 56, height: 56 }}
         >
           <i className={`bi ${offer.icon} fs-4 text-primary`} aria-hidden="true" />
@@ -25,8 +25,9 @@ export function OfferCard({ offer }: Props) {
 
         <p className="text-muted mb-0 flex-grow-1">{offer.description}</p>
 
-        <Link to={offer.ctaTo} className="btn btn-outline-primary align-self-start mt-auto">
+        <Link to={offer.ctaTo} className="current-offer-card__cta btn btn-outline-primary align-self-start mt-auto">
           {offer.ctaLabel}
+          <i className="bi bi-arrow-right" aria-hidden="true" />
         </Link>
       </div>
     </div>

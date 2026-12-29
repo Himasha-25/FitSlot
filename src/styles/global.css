@@ -2361,6 +2361,84 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
 .instructor-card__link::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, #9A3412, #C2410C); opacity: 0; }
 .instructor-card__link > span,
 .instructor-card__link > i { position: relative; }
+
+/* ── Offers and membership cards ────────────────────────────────────────── */
+.current-offer-card,
+.membership-plan-card {
+  position: relative;
+  border-radius: 16px !important;
+}
+.current-offer-card {
+  overflow: hidden;
+  isolation: isolate;
+}
+.current-offer-card > .card-body,
+.membership-plan-card > .card-body { position: relative; z-index: 2; }
+.current-offer-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 90% 0%, rgba(251, 146, 60, 0.12), transparent 48%);
+  opacity: 0;
+  pointer-events: none;
+}
+.current-offer-card::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -30%;
+  bottom: -30%;
+  left: -35%;
+  width: 28%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.current-offer-card__icon { flex: 0 0 56px; }
+.current-offer-card__cta { transition: none; }
+.current-offer-card__cta > .bi { display: inline-block; }
+[data-bs-theme="dark"] .current-offer-card::before {
+  background: radial-gradient(ellipse at 90% 0%, rgba(251, 146, 60, 0.16), transparent 48%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .current-offer-card,
+  .membership-plan-card {
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+  .current-offer-card:hover,
+  .current-offer-card:focus-within,
+  .membership-plan-card:hover,
+  .membership-plan-card:focus-within {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover) !important;
+  }
+  .current-offer-card__icon {
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+  .current-offer-card:hover .current-offer-card__icon,
+  .current-offer-card:focus-within .current-offer-card__icon {
+    transform: scale(1.08) rotate(-5deg);
+  }
+  .current-offer-card::before { transition: opacity 250ms var(--ease-out); }
+  .current-offer-card:hover::before,
+  .current-offer-card:focus-within::before { opacity: 1; }
+  @keyframes offer-card-shine {
+    0% { opacity: 0; transform: translateX(0); }
+    20% { opacity: 0.8; }
+    100% { opacity: 0; transform: translateX(520%); }
+  }
+  .current-offer-card:hover::after,
+  .current-offer-card:focus-within::after {
+    animation: offer-card-shine 700ms var(--ease-out) 1 both;
+  }
+  .current-offer-card__cta > .bi {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+  .current-offer-card__cta:hover > .bi,
+  .current-offer-card__cta:focus-visible > .bi { transform: translateX(3px); }
+}
 [data-bs-theme="dark"] .instructor-card { background: #111A2E; border-color: #334155 !important; }
 [data-bs-theme="dark"] .instructor-card__avatar { border-color: #111A2E; }
 [data-bs-theme="dark"] .instructor-card__name { color: #E5E7EB; }

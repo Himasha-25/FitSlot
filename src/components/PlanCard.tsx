@@ -24,7 +24,7 @@ export function PlanCard({ plan, onChoose }: Props) {
   const borderClass = plan.popular ? 'border-primary border-2' : 'border-0'
 
   return (
-    <div className={`card h-100 shadow-sm ${borderClass}`}>
+    <div className={`membership-plan-card card h-100 shadow-sm ${borderClass}`}>
       <div className="card-body d-flex flex-column gap-3 p-4">
         <div className="d-flex align-items-center gap-2 flex-wrap">
           <h3 className="h5 mb-0">{plan.name}</h3>
