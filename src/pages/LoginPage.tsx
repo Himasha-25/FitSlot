@@ -72,12 +72,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="container">
-      <div className="row justify-content-center">
-        <div className="col-12 col-md-8 col-lg-5">
-          <div className="card shadow-sm mt-5">
-            <div className="card-body p-4">
-              <h1 className="h3 mb-4">Login</h1>
+    <div className="container login-page">
+      <div className="row justify-content-center login-page__row">
+        <div className="col-12 col-md-9 col-lg-6">
+          <div className="auth-login-card card mt-5">
+            <div className="card-body p-4 p-sm-5">
+              <div className="auth-login__brand" aria-hidden="true">
+                <span className="auth-login__brand-icon"><i className="bi bi-lightning-charge-fill" /></span>
+                <span>FitSlot account</span>
+              </div>
+              <h1 className="h3 fw-bold mb-2">Login</h1>
+              <p className="auth-login__intro mb-4">Welcome back. Sign in to manage your classes and bookings.</p>
 
               {formError && (
                 <ErrorMessage message={formError} variant="block" />
@@ -135,19 +140,19 @@ export default function LoginPage() {
               </form>
 
               {/* Demo accounts — lets the lecturer log in quickly */}
-              <div className="card bg-light border-0 mt-3">
-                <div className="card-body">
-                  <h2 className="h6 mb-1">Demo accounts</h2>
-                  <p className="text-muted small mb-3">
+              <section className="login-demo mt-4" aria-labelledby="login-demo-heading">
+                <div className="login-demo__body">
+                  <h2 id="login-demo-heading" className="h6 fw-bold mb-1">Demo accounts</h2>
+                  <p className="login-demo__hint small mb-3">
                     These are fake demo accounts. Do not enter real passwords.
                   </p>
                   {DEMO_ACCOUNTS.map((a) => (
                     <div
                       key={a.email}
-                      className="d-flex justify-content-between align-items-center py-2 border-bottom"
+                      className="login-demo__account d-flex justify-content-between align-items-center gap-2 py-2"
                     >
-                      <div className="small">
-                        <strong>{a.role}</strong>
+                      <div className="login-demo__details small">
+                        <strong className="login-demo__role">{a.role}</strong>
                         <div className="text-muted">{a.email}</div>
                         <div className="text-muted">pw: {a.password}</div>
                       </div>
@@ -155,6 +160,7 @@ export default function LoginPage() {
                         type="button"
                         variant="secondary"
                         size="sm"
+                        className="login-demo__button"
                         onClick={() => fillDemo(a.email, a.password)}
                       >
                         Use this account
@@ -162,7 +168,7 @@ export default function LoginPage() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
 
             </div>
           </div>

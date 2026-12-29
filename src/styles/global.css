@@ -2362,6 +2362,94 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
 .instructor-card__link > span,
 .instructor-card__link > i { position: relative; }
 
+/* ── Login page ──────────────────────────────────────────────────────────── */
+.login-page { padding-bottom: var(--space-8); }
+.auth-login-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 520px;
+  margin-inline: auto;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 18px !important;
+  background: var(--color-card);
+  box-shadow: var(--shadow-md) !important;
+}
+.auth-login-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-orange-active), var(--color-orange), #F97316);
+}
+.auth-login-card > .card-body { position: relative; }
+.auth-login__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.25rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.auth-login__brand-icon {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--color-orange), #EA580C);
+  color: #fff;
+  font-size: 0.875rem;
+}
+.auth-login__intro { color: var(--color-muted); font-size: 0.9375rem; line-height: 1.5; }
+.auth-login-card .form-label { color: var(--color-navy); font-size: 0.875rem; }
+.auth-login-card .form-control {
+  min-height: 46px;
+  border-radius: 10px;
+  border-color: #CBD5E1;
+  background: var(--color-card);
+}
+.auth-login-card .input-group .form-control { border-radius: 10px 0 0 10px; }
+.auth-login-card .input-group .btn { min-height: 46px; border-radius: 0 10px 10px 0; }
+.auth-login-card form > .btn { min-height: 46px; border-radius: 10px; font-weight: 700; }
+.login-demo {
+  border: 1px solid #F1D4C3;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #FFF9F5, #FFF4ED);
+}
+.login-demo__body { padding: 1rem; }
+.login-demo__hint { color: #4B5563; line-height: 1.45; }
+.login-demo__account { border-bottom: 1px solid #E8D8CE; }
+.login-demo__account:last-child { border-bottom: 0; padding-bottom: 0 !important; }
+.login-demo__details { min-width: 0; line-height: 1.45; }
+.login-demo__details > .text-muted { overflow-wrap: anywhere; }
+.login-demo__role { color: #7C2D12; }
+.login-demo__button {
+  min-width: 116px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  border-color: #9A3412;
+  border-radius: 9px;
+  color: #7C2D12;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.login-demo__button:hover,
+.login-demo__button:focus-visible { border-color: #9A3412; background: #9A3412; color: #fff; }
+[data-bs-theme="dark"] .auth-login__brand { color: #CBD5E1; }
+[data-bs-theme="dark"] .auth-login-card .form-label { color: #E5E7EB; }
+[data-bs-theme="dark"] .auth-login-card .form-control { border-color: #334155; }
+[data-bs-theme="dark"] .login-demo { border-color: #49352D; background: linear-gradient(145deg, #1B202D, #211D2A); }
+[data-bs-theme="dark"] .login-demo__hint { color: #CBD5E1; }
+[data-bs-theme="dark"] .login-demo__account { border-bottom-color: #374151; }
+[data-bs-theme="dark"] .login-demo__role { color: #FDBA74; }
+[data-bs-theme="dark"] .login-demo__button { border-color: #FB923C; color: #FED7AA; }
+[data-bs-theme="dark"] .login-demo__button:hover,
+[data-bs-theme="dark"] .login-demo__button:focus-visible { border-color: #FB923C; background: #9A3412; color: #fff; }
+
 /* ── Offers and membership cards ────────────────────────────────────────── */
 .current-offer-card,
 .membership-plan-card {
