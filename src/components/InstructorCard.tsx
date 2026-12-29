@@ -9,13 +9,12 @@ export interface InstructorCardProps {
   instructor: Instructor
 }
 
-// 5 colours — all give ≥4.5:1 contrast with #fff initials text
+// Keep trainer accents inside the app's orange and navy theme palette.
 const AVATAR_PALETTE = [
-  '#1D4ED8', // blue-700   — #fff on this = 5.9:1
-  '#0F766E', // teal-700   — #fff on this = 4.6:1
-  '#7C3AED', // violet-700 — #fff on this = 5.2:1
-  '#B45309', // amber-700  — #fff on this = 4.6:1
-  '#0369A1', // sky-700    — #fff on this = 5.5:1
+  'var(--color-orange)',
+  'var(--color-orange-hover)',
+  'var(--color-orange-active)',
+  'var(--color-navy)',
 ]
 
 /** Abbreviate a day name to 3 letters */
