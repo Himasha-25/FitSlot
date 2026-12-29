@@ -7,9 +7,13 @@ import { ToastContainer } from './ToastContainer'
 import { ErrorBoundary } from './ErrorBoundary'
 import LoadingSpinner from './ui/LoadingSpinner'
 import { useSessionWatcher } from '../hooks/useSessionWatcher'
+import { useScrollToTop } from '../hooks/useScrollToTop'
+import { useRouteFocus } from '../hooks/useRouteFocus'
 
 export default function Layout() {
   useSessionWatcher()
+  useScrollToTop()
+  useRouteFocus()
   const location = useLocation()
 
   return (
