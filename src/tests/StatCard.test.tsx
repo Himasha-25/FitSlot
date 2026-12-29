@@ -59,4 +59,18 @@ describe('StatCard', () => {
     })
     expect(container.querySelector('.stat-card--navy')).toBeInTheDocument()
   })
+
+  it('renders the Live text with a decorative dot when live', () => {
+    const { container } = renderCard({ icon: 'bi-calendar3', label: 'Total classes', value: '42', accent: 'orange', live: true })
+    expect(screen.getByText('Live')).toBeInTheDocument()
+    expect(container.querySelector('.stat-card__live-dot')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('flashes only after highlightKey changes', () => {
+    const props = { icon: 'bi-calendar3', label: 'Total classes', value: '42', accent: 'orange' as const }
+    const { container, rerender } = renderCard({ ...props, highlightKey: 1 })
+    expect(container.querySelector('.stat-card--flash')).not.toBeInTheDocument()
+    rerender(<MemoryRouter><StatCard {...props} highlightKey={2} /></MemoryRouter>)
+    expect(container.querySelector('.stat-card--flash')).toBeInTheDocument()
+  })
 })

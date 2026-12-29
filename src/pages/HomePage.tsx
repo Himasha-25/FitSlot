@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useClasses } from '../hooks/useClasses'
 import { useAuth } from '../hooks/useAuth'
 import { useBookingStore } from '../store/bookingStore'
+import { useNow } from '../hooks/useNow'
 import { ClassCard } from '../components/ClassCard'
 import { SkeletonGrid } from '../components/SkeletonGrid'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
@@ -19,12 +20,24 @@ import {
   getWeekdayName,
   countClassesByType,
 } from '../utils/homeStats'
+import {
+  getOpenSpots,
+  getNextClassToday,
+  formatTimeUntil,
+  getNextBooking,
+  nextOccurrenceDate,
+} from '../utils/liveStats'
+import type { FitnessClass } from '../types'
 
 const HERO_SOURCES = [
   { src: 'media/hero.webm', type: 'video/webm' },
   { src: 'media/hero.mp4',  type: 'video/mp4' },
 ]
 const HERO_POSTER = 'media/hero-poster.jpg'
+
+function formatClassTime(date: Date): string {
+  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
 
 const TYPE_ICONS: Record<string, string> = {
   Yoga:     'bi-peace',
@@ -35,33 +48,197 @@ const TYPE_ICONS: Record<string, string> = {
   Zumba:    'bi-music-note-beamed',
 }
 
+// ── Memoised stats section — only re-renders when classes/user/now change ──
+interface StatsSectionProps {
+  classes: FitnessClass[] | undefined
+  isLoading: boolean
+  isError: boolean
+  bookedIds: string[]
+  userRole: 'member' | 'admin' | undefined
+  now: Date
+}
+
+const StatsSection = memo(function StatsSection({
+  classes,
+  isLoading,
+  isError,
+  bookedIds,
+  userRole,
+  now,
+}: StatsSectionProps) {
+  const loaded = !isLoading && !isError && classes !== undefined
+
+  const todayName    = getWeekdayName(now)
+  const classesOnDay = loaded ? countClassesOnDay(classes, todayName) : 0
+  const totalClasses = classes?.length ?? 0
+  const openSpots    = loaded ? getOpenSpots(classes) : 0
+
+  const nextToday = loaded ? getNextClassToday(classes, now) : null
+  const nextTodayDate = nextToday ? nextOccurrenceDate(nextToday, now) : null
+
+  const nextBooking = loaded && userRole === 'member'
+    ? getNextBooking(bookedIds, classes, now)
+    : null
+  const nextBookingDate = nextBooking ? nextOccurrenceDate(nextBooking, now) : null
+
+  // Footer for card 2
+  let todayFooter: React.ReactNode
+  if (!loaded) {
+    todayFooter = null
+  } else if (classesOnDay === 0) {
+    todayFooter = <span>Nothing scheduled today</span>
+  } else if (!nextToday) {
+    todayFooter = <span>No more classes today</span>
+  } else {
+    const timeStr = nextTodayDate ? formatTimeUntil(nextTodayDate, now) : ''
+    todayFooter = (
+      <span>
+        Next:{' '}
+        <span className="text-truncate d-inline-block" style={{ maxWidth: '14ch', verticalAlign: 'bottom' }}>
+          {formatClassTime(nextTodayDate ?? now)} {nextToday.title}
+        </span>
+        {timeStr && `, ${timeStr}`}
+      </span>
+    )
+  }
+
+  // Footer for card 3 (member)
+  let bookingFooter: React.ReactNode
+  if (nextBooking && nextBookingDate) {
+    const day = nextBookingDate.toLocaleDateString([], { weekday: 'long' })
+    bookingFooter = (
+      <>
+        <span className="d-block">
+          Next: {day} {formatClassTime(nextBookingDate)}
+        </span>
+        <Link to="/my-bookings" className="stat-card__footer-link">
+          View my bookings <i className="bi bi-arrow-right" aria-hidden="true" />
+        </Link>
+      </>
+    )
+  } else {
+    bookingFooter = (
+      <>
+        <span className="d-block">No upcoming bookings</span>
+        <Link to="/my-bookings" className="stat-card__footer-link">
+          View my bookings <i className="bi bi-arrow-right" aria-hidden="true" />
+        </Link>
+      </>
+    )
+  }
+
+  return (
+    <div className="row row-cols-1 row-cols-md-3 g-3 g-lg-4">
+
+      {/* Card 1 — Total classes */}
+      <div className="col">
+        <StatCard
+          icon="bi-calendar3"
+          label="Total classes"
+          accent="orange"
+          live={loaded}
+          highlightKey={openSpots}
+          value={
+            isLoading
+              ? <span aria-hidden="true">—</span>
+              : <AnimatedNumber value={totalClasses} style={{ minWidth: `${String(totalClasses).length}ch` }} />
+          }
+          footer={
+            loaded
+              ? <span>{openSpots} spot{openSpots !== 1 ? 's' : ''} open right now</span>
+              : undefined
+          }
+        />
+      </div>
+
+      {/* Card 2 — Classes today */}
+      <div className="col">
+        <StatCard
+          icon="bi-sun"
+          label="Classes today"
+          accent="amber"
+          live={loaded}
+          highlightKey={classesOnDay}
+          value={
+            isLoading
+              ? <span aria-hidden="true">—</span>
+              : <AnimatedNumber value={classesOnDay} style={{ minWidth: `${String(classesOnDay).length}ch` }} />
+          }
+          footer={loaded ? todayFooter : undefined}
+        />
+      </div>
+
+      {/* Card 3 — My bookings / admin spots / guest */}
+      <div className="col">
+        {userRole === 'member' && (
+          <StatCard
+            icon="bi-bookmark-check"
+            label="My bookings"
+            accent="orange"
+            live={loaded}
+            highlightKey={bookedIds.length}
+            value={
+              <AnimatedNumber
+                value={bookedIds.length}
+                style={{ minWidth: `${Math.max(1, String(bookedIds.length).length)}ch` }}
+              />
+            }
+            footer={loaded ? bookingFooter : undefined}
+          />
+        )}
+        {userRole === 'admin' && (
+          <StatCard
+            icon="bi-people"
+            label="Total spots open"
+            accent="orange"
+            live={loaded}
+            highlightKey={openSpots}
+            value={
+              isLoading
+                ? <span aria-hidden="true">—</span>
+                : <AnimatedNumber value={openSpots} style={{ minWidth: `${String(openSpots).length}ch` }} />
+            }
+          />
+        )}
+        {userRole === undefined && (
+          <StatCard
+            icon="bi-lock"
+            label="My bookings"
+            accent="orange"
+            value={
+              <span className="stat-card__guest-text">Log in to see your bookings</span>
+            }
+            footer={
+              <Link to="/login" className="btn btn-primary btn-sm">
+                Log in
+              </Link>
+            }
+          />
+        )}
+      </div>
+
+    </div>
+  )
+})
+
+// ── Page ──────────────────────────────────────────────────────────────────────
 export default function HomePage() {
   const { data: classes, isLoading, isError, refetch } = useClasses()
   const { user } = useAuth()
   const bookedIds = useBookingStore((s) => s.bookedIds)
 
-  const [now] = useState(() => new Date())
-  const todayName = getWeekdayName(now)
+  // Stable snapshot for non-stats sections (upcoming cards, type counts)
+  const [initNow] = useState(() => new Date())
 
   const upcomingClasses = useMemo(
-    () => (classes ? getUpcomingClasses(classes, now, 4) : []),
-    [classes, now],
-  )
-  const classesOnDay = useMemo(
-    () => (classes ? countClassesOnDay(classes, todayName) : 0),
-    [classes, todayName],
+    () => (classes ? getUpcomingClasses(classes, initNow, 4) : []),
+    [classes, initNow],
   )
   const typeCount = useMemo(
     () => (classes ? countClassesByType(classes) : ({} as Record<string, number>)),
     [classes],
   )
   const totalClasses = classes?.length ?? 0
-
-  // Admin: total open spots across all classes
-  const totalSpotsOpen = useMemo(
-    () => (classes ?? []).reduce((sum, c) => sum + Math.max(0, c.capacity - c.enrolled), 0),
-    [classes],
-  )
 
   const heroId     = 'home-hero-heading'
   const statsId    = 'home-stats-heading'
@@ -70,14 +247,13 @@ export default function HomePage() {
 
   return (
     <>
-      {/* ── a) Hero — NOT wrapped in Reveal; above the fold, LCP element ── */}
+      {/* ── a) Hero ── */}
       <section className="hero-section mb-5" aria-labelledby={heroId}>
         <HeroVideo sources={HERO_SOURCES} poster={HERO_POSTER}>
           <div className="hero-section__inner text-center">
             <div className="hero-section__deco position-absolute top-0 end-0 pe-4 pt-3 hero-section__deco--float" aria-hidden="true">
               <i className="bi bi-lightning-charge-fill" />
             </div>
-
             <h1 id={heroId} className="hero-section__heading mb-3">
               Find your slot.<br />Own your workout.
             </h1>
@@ -102,99 +278,19 @@ export default function HomePage() {
         </HeroVideo>
       </section>
 
-      {/* ── b) Stats strip ──────────────────────────────────────────────── */}
+      {/* ── b) Stats strip ── */}
       <Reveal as="section" className="mb-5" aria-labelledby={statsId}>
         <h2 id={statsId} className="visually-hidden">Overview</h2>
-        <div className="row row-cols-1 row-cols-md-3 g-3 g-lg-4">
-
-          {/* Card 1 — Total classes */}
-          <div className="col">
-            <StatCard
-              icon="bi-calendar3"
-              label="Total classes"
-              accent="orange"
-              value={
-                isLoading
-                  ? <span aria-hidden="true">—</span>
-                  : <AnimatedNumber value={totalClasses} style={{ minWidth: `${String(totalClasses).length}ch` }} />
-              }
-              footer={
-                !isLoading && (
-                  <span>across {Object.keys(typeCount).length} class types</span>
-                )
-              }
-            />
-          </div>
-
-          {/* Card 2 — Classes today */}
-          <div className="col">
-            <StatCard
-              icon="bi-sun"
-              label="Classes today"
-              accent="amber"
-              value={
-                isLoading
-                  ? <span aria-hidden="true">—</span>
-                  : <AnimatedNumber value={classesOnDay} style={{ minWidth: `${String(classesOnDay).length}ch` }} />
-              }
-              footer={
-                !isLoading && (
-                  classesOnDay === 0
-                    ? <span>Nothing scheduled today</span>
-                    : <span>{todayName}</span>
-                )
-              }
-            />
-          </div>
-
-          {/* Card 3 — My bookings / admin spots / guest */}
-          <div className="col">
-            {user?.role === 'member' && (
-              <StatCard
-                icon="bi-bookmark-check"
-                label="My bookings"
-                accent="orange"
-                value={<AnimatedNumber value={bookedIds.length} style={{ minWidth: `${Math.max(1, String(bookedIds.length).length)}ch` }} />}
-                footer={
-                  <Link to="/my-bookings" className="stat-card__footer-link">
-                    View my bookings <i className="bi bi-arrow-right" aria-hidden="true" />
-                  </Link>
-                }
-              />
-            )}
-            {user?.role === 'admin' && (
-              <StatCard
-                icon="bi-people"
-                label="Total spots open"
-                accent="orange"
-                value={
-                  isLoading
-                    ? <span aria-hidden="true">—</span>
-                    : <AnimatedNumber value={totalSpotsOpen} style={{ minWidth: `${String(totalSpotsOpen).length}ch` }} />
-                }
-              />
-            )}
-            {!user && (
-              <StatCard
-                icon="bi-lock"
-                label="My bookings"
-                accent="orange"
-                value={
-                  <span className="stat-card__guest-text">Log in to see your bookings</span>
-                }
-                footer={
-                  <Link to="/login" className="btn btn-primary btn-sm">
-                    Log in
-                  </Link>
-                }
-              />
-            )}
-          </div>
-
-        </div>
+        <LiveStatsSection
+          classes={classes}
+          isLoading={isLoading}
+          isError={isError}
+          bookedIds={bookedIds}
+          userRole={user?.role}
+        />
       </Reveal>
 
-      {/* ── c) Upcoming classes ─────────────────────────────────────────── */}
+      {/* ── c) Upcoming classes ── */}
       <Reveal as="section" className="mb-5" aria-labelledby={upcomingId}>
         <h2 id={upcomingId} className="section-heading">Upcoming classes</h2>
 
@@ -237,7 +333,7 @@ export default function HomePage() {
         )}
       </Reveal>
 
-      {/* ── d) Browse by type ───────────────────────────────────────────── */}
+      {/* ── d) Browse by type ── */}
       <Reveal as="section" className="mb-5" aria-labelledby={browseId}>
         <h2 id={browseId} className="section-heading">Browse by type</h2>
         <TypeMarquee
@@ -251,3 +347,16 @@ export default function HomePage() {
     </>
   )
 }
+
+interface LiveStatsSectionProps {
+  classes: FitnessClass[] | undefined
+  isLoading: boolean
+  isError: boolean
+  bookedIds: string[]
+  userRole: 'member' | 'admin' | undefined
+}
+
+const LiveStatsSection = memo(function LiveStatsSection(props: LiveStatsSectionProps) {
+  const now = useNow()
+  return <StatsSection {...props} now={now} />
+})
