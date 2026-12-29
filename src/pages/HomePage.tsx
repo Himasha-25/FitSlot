@@ -10,6 +10,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { Reveal } from '../components/Reveal'
 import { TypeMarquee } from '../components/TypeMarquee'
 import { HeroVideo } from '../components/HeroVideo'
+import { StatCard } from '../components/StatCard'
 import { useCountUp } from '../hooks/useCountUp'
 import { CLASS_TYPES } from '../utils/classFilters'
 import {
@@ -123,81 +124,90 @@ export default function HomePage() {
       {/* ── b) Stats strip ──────────────────────────────────────────────── */}
       <Reveal as="section" className="mb-5" aria-labelledby={statsId}>
         <h2 id={statsId} className="visually-hidden">Overview</h2>
-        <div className="row row-cols-1 row-cols-sm-3 g-3">
+        <div className="row row-cols-1 row-cols-md-3 g-3 g-lg-4">
 
+          {/* Card 1 — Total classes */}
           <div className="col">
-            <div className="card stat-card h-100 text-center border-0 py-3">
-              <div className="card-body">
-                <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
-                  <i className="bi bi-calendar3" />
-                </div>
-                {/* Show dash while loading; animate once data arrives */}
-                {isLoading
-                  ? <div className="stat-card__number">—</div>
+            <StatCard
+              icon="bi-calendar3"
+              label="Total classes"
+              accent="orange"
+              value={
+                isLoading
+                  ? <span aria-hidden="true">—</span>
                   : <StatNumber value={totalClasses} />
-                }
-                <div className="stat-card__label">Total classes</div>
-              </div>
-            </div>
+              }
+              footer={
+                !isLoading && (
+                  <span>across {Object.keys(typeCount).length} class types</span>
+                )
+              }
+            />
           </div>
 
+          {/* Card 2 — Classes today */}
           <div className="col">
-            <div className="card stat-card h-100 text-center border-0 py-3">
-              <div className="card-body">
-                <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
-                  <i className="bi bi-sun" />
-                </div>
-                {isLoading
-                  ? <div className="stat-card__number">—</div>
+            <StatCard
+              icon="bi-sun"
+              label="Classes today"
+              accent="amber"
+              value={
+                isLoading
+                  ? <span aria-hidden="true">—</span>
                   : <StatNumber value={classesOnDay} />
-                }
-                <div className="stat-card__label">
-                  Classes today <span className="text-muted">({todayName})</span>
-                </div>
-              </div>
-            </div>
+              }
+              footer={
+                !isLoading && (
+                  classesOnDay === 0
+                    ? <span>Nothing scheduled today</span>
+                    : <span>{todayName}</span>
+                )
+              }
+            />
           </div>
 
+          {/* Card 3 — My bookings / admin spots / guest */}
           <div className="col">
-            <div className="card stat-card h-100 text-center border-0 py-3">
-              <div className="card-body">
-                {user?.role === 'member' && (
-                  <>
-                    <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
-                      <i className="bi bi-bookmark-check" />
-                    </div>
-                    {/* bookedIds.length is always available (no loading state) */}
-                    <StatNumber value={bookedIds.length} />
-                    <div className="stat-card__label">My bookings</div>
-                  </>
-                )}
-                {user?.role === 'admin' && (
-                  <>
-                    <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
-                      <i className="bi bi-people" />
-                    </div>
-                    {isLoading
-                      ? <div className="stat-card__number">—</div>
-                      : <StatNumber value={totalSpotsOpen} />
-                    }
-                    <div className="stat-card__label">Total spots open</div>
-                  </>
-                )}
-                {/* Non-numeric state: no count-up, just the dash + login link */}
-                {!user && (
-                  <div className="d-flex flex-column align-items-center gap-2 pt-1">
-                    <div className="stat-card__icon-wrap mx-auto" aria-hidden="true">
-                      <i className="bi bi-person-circle" />
-                    </div>
-                    <div className="stat-card__number text-secondary">—</div>
-                    <div className="stat-card__label">
-                      <Link to="/login" className="text-primary fw-semibold">Log in</Link>{' '}
-                      to see your bookings
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            {user?.role === 'member' && (
+              <StatCard
+                icon="bi-bookmark-check"
+                label="My bookings"
+                accent="orange"
+                value={<StatNumber value={bookedIds.length} />}
+                footer={
+                  <Link to="/my-bookings" className="stat-card__footer-link">
+                    View my bookings <i className="bi bi-arrow-right" aria-hidden="true" />
+                  </Link>
+                }
+              />
+            )}
+            {user?.role === 'admin' && (
+              <StatCard
+                icon="bi-people"
+                label="Total spots open"
+                accent="orange"
+                value={
+                  isLoading
+                    ? <span aria-hidden="true">—</span>
+                    : <StatNumber value={totalSpotsOpen} />
+                }
+              />
+            )}
+            {!user && (
+              <StatCard
+                icon="bi-lock"
+                label="My bookings"
+                accent="orange"
+                value={
+                  <span className="stat-card__guest-text">Log in to see your bookings</span>
+                }
+                footer={
+                  <Link to="/login" className="btn btn-primary btn-sm">
+                    Log in
+                  </Link>
+                }
+              />
+            )}
           </div>
 
         </div>
