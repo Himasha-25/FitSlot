@@ -123,6 +123,48 @@ describe('useCountUp', () => {
     })
   })
 
+  describe('target change after first animation', () => {
+    beforeEach(() => {
+      mockMatchMedia(false)
+      mockIOSync()
+    })
+
+    it('tweens from current value to new target without resetting to 0', () => {
+      let now = 0
+      vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+      const rafCallbacks: FrameRequestCallback[] = []
+      window.requestAnimationFrame = vi.fn((cb) => {
+        rafCallbacks.push(cb)
+        return rafCallbacks.length
+      }) as unknown as typeof requestAnimationFrame
+      window.cancelAnimationFrame = vi.fn() as unknown as typeof cancelAnimationFrame
+
+      let captured = -1
+      const { rerender } = render(
+        <Counter target={10} durationMs={400} onValue={(v) => { captured = v }} />,
+      )
+
+      // Complete the first animation (t=400ms)
+      now = 400
+      act(() => { rafCallbacks.at(-1)?.(400) })
+      expect(captured).toBe(10)
+
+      // Change target — should tween from 10, not from 0
+      act(() => {
+        rerender(<Counter target={20} durationMs={400} onValue={(v) => { captured = v }} />)
+      })
+
+      // Immediately after target change: value must still be 10 (not 0)
+      expect(captured).toBe(10)
+
+      // After tween completes: value must reach 20
+      now = 800
+      act(() => { rafCallbacks.at(-1)?.(800) })
+      expect(captured).toBe(20)
+    })
+  })
+
   describe('unmount', () => {
     beforeEach(() => {
       mockMatchMedia(false)

@@ -11,7 +11,7 @@ import { Reveal } from '../components/Reveal'
 import { TypeMarquee } from '../components/TypeMarquee'
 import { HeroVideo } from '../components/HeroVideo'
 import { StatCard } from '../components/StatCard'
-import { useCountUp } from '../hooks/useCountUp'
+import { AnimatedNumber } from '../components/AnimatedNumber'
 import { CLASS_TYPES } from '../utils/classFilters'
 import {
   getUpcomingClasses,
@@ -33,25 +33,6 @@ const TYPE_ICONS: Record<string, string> = {
   Spin:     'bi-bicycle',
   Strength: 'bi-trophy',
   Zumba:    'bi-music-note-beamed',
-}
-
-/**
- * Animated stat number.
- * - The counting span is aria-hidden so screen readers skip the intermediate values.
- * - A visually-hidden span holds the final target so AT reads the real number immediately.
- * - The ref from useCountUp attaches to the outer wrapper, which is the element
- *   the IntersectionObserver watches to trigger the animation.
- */
-function StatNumber({ value, className = '' }: { value: number; className?: string }) {
-  const [ref, displayed] = useCountUp(value)
-  return (
-    <div ref={ref as React.Ref<HTMLDivElement>} className={`stat-card__number ${className}`.trim()}>
-      {/* Animated display — hidden from AT while counting */}
-      <span aria-hidden="true">{displayed}</span>
-      {/* Final value always present for screen readers */}
-      <span className="visually-hidden">{value}</span>
-    </div>
-  )
 }
 
 export default function HomePage() {
@@ -135,7 +116,7 @@ export default function HomePage() {
               value={
                 isLoading
                   ? <span aria-hidden="true">—</span>
-                  : <StatNumber value={totalClasses} />
+                  : <AnimatedNumber value={totalClasses} style={{ minWidth: `${String(totalClasses).length}ch` }} />
               }
               footer={
                 !isLoading && (
@@ -154,7 +135,7 @@ export default function HomePage() {
               value={
                 isLoading
                   ? <span aria-hidden="true">—</span>
-                  : <StatNumber value={classesOnDay} />
+                  : <AnimatedNumber value={classesOnDay} style={{ minWidth: `${String(classesOnDay).length}ch` }} />
               }
               footer={
                 !isLoading && (
@@ -173,7 +154,7 @@ export default function HomePage() {
                 icon="bi-bookmark-check"
                 label="My bookings"
                 accent="orange"
-                value={<StatNumber value={bookedIds.length} />}
+                value={<AnimatedNumber value={bookedIds.length} style={{ minWidth: `${Math.max(1, String(bookedIds.length).length)}ch` }} />}
                 footer={
                   <Link to="/my-bookings" className="stat-card__footer-link">
                     View my bookings <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -189,7 +170,7 @@ export default function HomePage() {
                 value={
                   isLoading
                     ? <span aria-hidden="true">—</span>
-                    : <StatNumber value={totalSpotsOpen} />
+                    : <AnimatedNumber value={totalSpotsOpen} style={{ minWidth: `${String(totalSpotsOpen).length}ch` }} />
                 }
               />
             )}
