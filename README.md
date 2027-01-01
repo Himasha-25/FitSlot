@@ -12,10 +12,12 @@ npm install
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start dev server at http://localhost:5173/fitslot/ |
+| `npm run dev` | Start dev server at http://localhost:5173/FitSlot/ |
 | `npm run build` | Production build |
 | `npm run preview` | Preview production build locally |
-| `npm test` | Run Vitest unit tests |
+| `npm test` | Run Vitest unit tests (single run) |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run deploy` | Build and deploy to GitHub Pages |
 
 ## Features
 
@@ -86,7 +88,7 @@ Set `VITE_TOKEN_TTL_SECONDS=70` in a local `.env` file, log in, and within ~70 s
 
 ## Deployed URL
 
-> _Add GitHub Pages URL here_
+🔗 **https://himasha-25.github.io/FitSlot/**
 
 ---
 
