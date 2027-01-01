@@ -2097,6 +2097,16 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
     animation-delay: calc(var(--i, 0) * 60ms);
   }
 
+  /* Trainer cards enter from the left in reading order across the grid. */
+  @keyframes trainer-card-enter {
+    from { opacity: 0; transform: translateX(-22px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .trainer-card-stagger {
+    animation: trainer-card-enter 420ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 85ms);
+  }
+
 }
 
 /* ── DayTabs ─────────────────────────────────────────────────────────────── */

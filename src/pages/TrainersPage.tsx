@@ -156,7 +156,7 @@ export default function TrainersPage() {
           {instructors.map((instructor, index) => (
             <div
               key={instructor.name}
-              className="col card-stagger"
+              className="col trainer-card-stagger"
               style={{ '--i': Math.min(index, 7) } as React.CSSProperties}
             >
               <InstructorCard instructor={instructor} />
