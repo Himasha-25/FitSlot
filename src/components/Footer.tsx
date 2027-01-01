@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { getNavLinks } from '../routes/navLinks'
+import { useBackgroundStore } from '../store/backgroundStore'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -10,6 +11,56 @@ const ABOUT_ITEMS = [
   { icon: 'bi-arrow-repeat', text: 'Data resets on refresh' },
 ]
 
+function BgMotionButton() {
+  const animated      = useBackgroundStore((s) => s.animated)
+  const toggleAnimated = useBackgroundStore((s) => s.toggleAnimated)
+  const label       = animated ? 'Pause background animation' : 'Play background animation'
+  const visibleText = animated ? 'Pause background' : 'Play background'
+  const icon        = animated ? 'bi-pause-circle' : 'bi-play-circle'
+
+  return (
+    <button
+      type="button"
+      className="site-footer__back-top"
+      onClick={toggleAnimated}
+      aria-label={label}
+    >
+      <i className={`bi ${icon}`} aria-hidden="true" />
+      {visibleText}
+    </button>
+  )
+}
+
+function BgIntensityGroup() {
+  const intensity    = useBackgroundStore((s) => s.intensity)
+  const setIntensity = useBackgroundStore((s) => s.setIntensity)
+
+  return (
+    <div
+      role="group"
+      aria-label="Background intensity"
+      className="d-flex align-items-center gap-1"
+    >
+      <span className="site-footer__intensity-label">Background:</span>
+      <button
+        type="button"
+        className="site-footer__intensity-btn"
+        aria-pressed={intensity === 'calm'}
+        onClick={() => setIntensity('calm')}
+      >
+        Calm
+      </button>
+      <button
+        type="button"
+        className="site-footer__intensity-btn"
+        aria-pressed={intensity === 'vivid'}
+        onClick={() => setIntensity('vivid')}
+      >
+        Vivid
+      </button>
+    </div>
+  )
+}
 
 function scrollToTop() {
   const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -97,20 +148,24 @@ export default function Footer() {
         </nav>
 
         {/* Bottom bar */}
-        <div className="site-footer__bottom d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+        <div className="site-footer__bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex flex-column flex-sm-row align-items-center gap-2 gap-sm-3">
             <span>© {CURRENT_YEAR} FitSlot</span>
             <span className="d-none d-sm-inline site-footer__bottom-sep" aria-hidden="true">·</span>
             <span>Built with React, TypeScript and Bootstrap</span>
           </div>
-          <button
-            type="button"
-            className="site-footer__back-top"
-            onClick={scrollToTop}
-          >
-            <i className="bi bi-arrow-up" aria-hidden="true" />
-            Back to top
-          </button>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <BgIntensityGroup />
+            <BgMotionButton />
+            <button
+              type="button"
+              className="site-footer__back-top"
+              onClick={scrollToTop}
+            >
+              <i className="bi bi-arrow-up" aria-hidden="true" />
+              Back to top
+            </button>
+          </div>
         </div>
       </div>
     </footer>

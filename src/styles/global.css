@@ -3163,3 +3163,187 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
   .about-page__hero:hover .about-page__hero-mark { transform: rotate(0deg) translateY(-4px) scale(1.04); box-shadow: 0 12px 28px rgba(154, 52, 18, 0.14); }
   .about-page__step:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   AMBIENT BACKGROUND
+   Fixed decorative layer: dot grid + three soft colour blobs.
+   z-index: -1 keeps it below all content.
+   No filter:blur (too expensive) — blobs use radial-gradient instead.
+   Alpha capped at 0.16 (light) / 0.22 (dark) so text contrast is unaffected.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* @property registrations let the browser cross-fade colour values on
+   accent change (700 ms). Where @property is unsupported the switch is
+   instant — graceful fallback. */
+@property --ab-c1 { syntax: '<color>'; inherits: false; initial-value: #FB923C; }
+@property --ab-c2 { syntax: '<color>'; inherits: false; initial-value: #F59E0B; }
+@property --ab-c3 { syntax: '<color>'; inherits: false; initial-value: #1E3A8A; }
+
+/* ── Accent colour tokens ─────────────────────────────────────────────────
+   Light theme values. Dark theme overrides follow below.
+   ──────────────────────────────────────────────────────────────────────── */
+.ambient-bg[data-accent="orange"] { --ab-c1: #FB923C; --ab-c2: #F59E0B; --ab-c3: #1E3A8A; }
+.ambient-bg[data-accent="amber"]  { --ab-c1: #F59E0B; --ab-c2: #FB923C; --ab-c3: #0EA5E9; }
+.ambient-bg[data-accent="violet"] { --ab-c1: #8B5CF6; --ab-c2: #EC4899; --ab-c3: #F97316; }
+.ambient-bg[data-accent="teal"]   { --ab-c1: #14B8A6; --ab-c2: #22D3EE; --ab-c3: #F59E0B; }
+.ambient-bg[data-accent="navy"]   { --ab-c1: #1E3A8A; --ab-c2: #6366F1; --ab-c3: #F97316; }
+
+/* ── Layer shell ──────────────────────────────────────────────────────────
+   position:fixed + inset:0 fills the viewport without adding scroll width.
+   contain:layout paint prevents the layer from affecting layout of siblings.
+   ──────────────────────────────────────────────────────────────────────── */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout paint;
+
+  /* (a) Base gradient — very soft, follows page background token */
+  background:
+    linear-gradient(
+      to bottom,
+      var(--bs-body-bg, #F8FAFC) 0%,
+      color-mix(in srgb, var(--bs-body-bg, #F8FAFC), transparent 8%) 100%
+    );
+
+  /* (b) Dot grid: 1 px dots on 24 px grid, low alpha.
+     mask-image fades edges + bottom so it never looks busy. */
+  background-image:
+    radial-gradient(circle, rgba(100, 116, 139, 0.18) 1px, transparent 1px),
+    linear-gradient(
+      to bottom,
+      var(--bs-body-bg, #F8FAFC) 0%,
+      color-mix(in srgb, var(--bs-body-bg, #F8FAFC), transparent 8%) 100%
+    );
+  background-size: 24px 24px, 100% 100%;
+  background-position: 0 0, 0 0;
+
+  /* Fade dot grid at edges and bottom */
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 80% at 50% 40%,
+    #000 40%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 90% 80% at 50% 40%,
+    #000 40%,
+    transparent 100%
+  );
+
+  /* Cross-fade accent colours over 700 ms */
+  transition: --ab-c1 700ms ease, --ab-c2 700ms ease, --ab-c3 700ms ease;
+}
+
+/* ── Blob base styles ─────────────────────────────────────────────────────
+   Each blob is a large circle drawn with radial-gradient (NOT filter:blur).
+   Sized with clamp() in vmax so they scale with the viewport.
+   ──────────────────────────────────────────────────────────────────────── */
+.ambient-bg__blob {
+  position: absolute;
+  border-radius: 50%;
+  /* will-change added only when animating — see motion block below */
+}
+
+/* Blob A — top-left area */
+.ambient-bg__blob--a {
+  width:  clamp(320px, 55vmax, 700px);
+  height: clamp(320px, 55vmax, 700px);
+  top:  -15%;
+  left: -10%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-c1), transparent 84%) 0%, transparent 70%);
+}
+
+/* Blob B — right-centre area */
+.ambient-bg__blob--b {
+  width:  clamp(280px, 48vmax, 620px);
+  height: clamp(280px, 48vmax, 620px);
+  top:  20%;
+  right: -12%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-c2), transparent 84%) 0%, transparent 70%);
+}
+
+/* Blob C — bottom-centre; hidden below 576 px (two blobs only on mobile) */
+.ambient-bg__blob--c {
+  width:  clamp(260px, 44vmax, 580px);
+  height: clamp(260px, 44vmax, 580px);
+  bottom: -10%;
+  left:   25%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-c3), transparent 86%) 0%, transparent 70%);
+}
+
+@media (max-width: 575.98px) {
+  .ambient-bg__blob--c { display: none; }
+}
+
+/* ── Dark theme: slightly stronger alpha ──────────────────────────────────
+   Dark accent colours are warmer/brighter to show through the dark bg.
+   ──────────────────────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .ambient-bg[data-accent="orange"] { --ab-c1: #FB923C; --ab-c2: #FBBF24; --ab-c3: #3B82F6; }
+[data-bs-theme="dark"] .ambient-bg[data-accent="amber"]  { --ab-c1: #FBBF24; --ab-c2: #FB923C; --ab-c3: #38BDF8; }
+[data-bs-theme="dark"] .ambient-bg[data-accent="violet"] { --ab-c1: #A78BFA; --ab-c2: #F472B6; --ab-c3: #FB923C; }
+[data-bs-theme="dark"] .ambient-bg[data-accent="teal"]   { --ab-c1: #2DD4BF; --ab-c2: #67E8F9; --ab-c3: #FBBF24; }
+[data-bs-theme="dark"] .ambient-bg[data-accent="navy"]   { --ab-c1: #3B82F6; --ab-c2: #818CF8; --ab-c3: #FB923C; }
+
+/* Dark: stronger alpha (0.22 cap) */
+[data-bs-theme="dark"] .ambient-bg__blob--a {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-c1), transparent 78%) 0%, transparent 70%);
+}
+[data-bs-theme="dark"] .ambient-bg__blob--b {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-c2), transparent 78%) 0%, transparent 70%);
+}
+[data-bs-theme="dark"] .ambient-bg__blob--c {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-c3), transparent 80%) 0%, transparent 70%);
+}
+
+/* ── Motion: drift animations ─────────────────────────────────────────────
+   Declared ONLY inside prefers-reduced-motion: no-preference.
+   Active ONLY when data-animated="true".
+   animation-play-state: paused freezes blobs in place (no jump) when
+   data-animated="false" but the media query still allows motion.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes blob-drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(6%, 8%, 0) scale(1.06); }
+  }
+  @keyframes blob-drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1.04); }
+    to   { transform: translate3d(-7%, 5%, 0) scale(0.96); }
+  }
+  @keyframes blob-drift-c {
+    from { transform: translate3d(0, 0, 0) scale(0.98); }
+    to   { transform: translate3d(5%, -6%, 0) scale(1.05); }
+  }
+
+  .ambient-bg[data-animated="true"] .ambient-bg__blob--a,
+  .ambient-bg[data-animated="false"] .ambient-bg__blob--a {
+    will-change: transform;
+    animation: blob-drift-a 55s ease-in-out infinite alternate;
+  }
+  .ambient-bg[data-animated="true"] .ambient-bg__blob--b,
+  .ambient-bg[data-animated="false"] .ambient-bg__blob--b {
+    will-change: transform;
+    animation: blob-drift-b 67s ease-in-out infinite alternate;
+    animation-delay: -18s;
+  }
+  .ambient-bg[data-animated="true"] .ambient-bg__blob--c,
+  .ambient-bg[data-animated="false"] .ambient-bg__blob--c {
+    will-change: transform;
+    animation: blob-drift-c 48s ease-in-out infinite alternate;
+    animation-delay: -9s;
+  }
+
+  /* Paused: freeze in place, no jump */
+  .ambient-bg[data-animated="false"] .ambient-bg__blob--a,
+  .ambient-bg[data-animated="false"] .ambient-bg__blob--b,
+  .ambient-bg[data-animated="false"] .ambient-bg__blob--c {
+    animation-play-state: paused;
+  }
+
+  /* Remove will-change when static (reduced-motion or no animation) */
+  .ambient-bg:not([data-animated="true"]):not([data-animated="false"]) .ambient-bg__blob {
+    will-change: auto;
+  }
+}

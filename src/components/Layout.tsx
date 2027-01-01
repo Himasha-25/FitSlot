@@ -6,6 +6,7 @@ import RefreshBanner from './RefreshBanner'
 import { ToastContainer } from './ToastContainer'
 import { ErrorBoundary } from './ErrorBoundary'
 import LoadingSpinner from './ui/LoadingSpinner'
+import AmbientBackground from './AmbientBackground'
 import { useSessionWatcher } from '../hooks/useSessionWatcher'
 import { useScrollToTop } from '../hooks/useScrollToTop'
 import { useRouteFocus } from '../hooks/useRouteFocus'
@@ -17,7 +18,8 @@ export default function Layout() {
   const location = useLocation()
 
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="d-flex flex-column min-vh-100" style={{ position: 'relative' }}>
+      <AmbientBackground />
       {/* Skip link — must be first focusable element */}
       <a href="#main-content" className="skip-to-content">
         Skip to main content
