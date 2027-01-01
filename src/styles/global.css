@@ -241,6 +241,172 @@ input[type='search'].no-native-clear::-webkit-search-decoration {
   }
 }
 
+/* ── FAQ page ───────────────────────────────────────────────────────────── */
+.faq-page { max-width: 960px; }
+.faq-page__hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid #F2D4C3;
+  border-radius: 20px;
+  background: var(--hero-bg);
+}
+.faq-page__hero-copy { position: relative; z-index: 1; max-width: 620px; min-width: 0; }
+.faq-page__eyebrow {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+  color: var(--color-orange-hover);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.faq-page__hero .section-heading {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.65rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.12;
+}
+.faq-page__intro { max-width: 54ch; color: var(--color-muted); line-height: 1.7; }
+.faq-page__hero-icon {
+  display: grid;
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
+  place-items: center;
+  border: 1px solid rgba(194, 65, 12, 0.18);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--color-orange);
+  font-size: 4rem;
+  transform: rotate(7deg);
+}
+.faq-page__content { max-width: 780px; margin-inline: auto; }
+.faq-page__section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.faq-page__section-heading h2 { color: var(--color-navy); font-weight: 750; }
+.faq-page__count {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-chip);
+  background: var(--color-card);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.faq-page .accordion {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-sm);
+}
+.faq-page .accordion-item { border: 0; border-bottom: 1px solid var(--color-border); }
+.faq-page .accordion-item:last-child { border-bottom: 0; }
+.faq-page .accordion-button {
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--color-card);
+  color: var(--color-navy);
+  font-size: 0.98rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.faq-page .accordion-button:not(.collapsed) {
+  background: var(--color-orange-tint);
+  color: var(--color-orange-hover);
+  box-shadow: inset 3px 0 0 var(--color-orange);
+}
+.faq-page .accordion-button::after { flex: 0 0 auto; }
+.faq-page .accordion-body {
+  padding: 0.15rem 1.25rem 1.25rem;
+  color: var(--color-muted);
+  line-height: 1.75;
+}
+.faq-page__help {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-card);
+}
+.faq-page__help-icon {
+  display: grid;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--color-orange-tint);
+  color: var(--color-orange);
+  font-size: 1.2rem;
+}
+.faq-page__help-copy { flex: 1; min-width: 0; }
+.faq-page__help-copy h2 { color: var(--color-navy); font-weight: 750; }
+.faq-page__help-copy p { color: var(--color-muted); font-size: 0.9rem; }
+.faq-page__actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.faq-page__actions .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 0.45rem; }
+[data-bs-theme="dark"] .faq-page__hero { border-color: #49352D; }
+[data-bs-theme="dark"] .faq-page__eyebrow { color: #FDBA74; }
+[data-bs-theme="dark"] .faq-page__hero-icon { border-color: #56382A; background: rgba(17, 26, 46, 0.72); color: #FDBA74; }
+[data-bs-theme="dark"] .faq-page__section-heading h2,
+[data-bs-theme="dark"] .faq-page__help-copy h2 { color: #E5E7EB; }
+[data-bs-theme="dark"] .faq-page__count,
+[data-bs-theme="dark"] .faq-page .accordion,
+[data-bs-theme="dark"] .faq-page .accordion-button,
+[data-bs-theme="dark"] .faq-page__help { background-color: #111A2E; }
+[data-bs-theme="dark"] .faq-page .accordion-button { color: #E5E7EB; }
+[data-bs-theme="dark"] .faq-page .accordion-button:not(.collapsed) { background: #2C211F; color: #FDBA74; }
+[data-bs-theme="dark"] .faq-page .accordion-body,
+[data-bs-theme="dark"] .faq-page__count { color: #CBD5E1; }
+[data-bs-theme="dark"] .faq-page__help-icon { background: #3A251E; color: #FDBA74; }
+@media (max-width: 575.98px) {
+  .faq-page__hero { align-items: flex-start; padding: 1.4rem; border-radius: 16px; }
+  .faq-page__hero-copy { max-width: calc(100% - 3rem); }
+  .faq-page__hero .section-heading { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+  .faq-page__hero-icon { flex-basis: 58px; width: 58px; height: 58px; border-radius: 17px; font-size: 2.25rem; }
+  .faq-page__section-heading { align-items: start; flex-direction: column; gap: 0.65rem; }
+  .faq-page .accordion-button { padding: 1rem; font-size: 0.93rem; }
+  .faq-page .accordion-body { padding-inline: 1rem; }
+  .faq-page__help { align-items: flex-start; flex-wrap: wrap; padding: 1rem; }
+  .faq-page__help-copy { flex-basis: calc(100% - 62px); }
+  .faq-page__actions { flex-basis: 100%; }
+  .faq-page__actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq-page__hero-icon {
+    transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out), background-color 280ms var(--ease-out);
+  }
+  .faq-page__hero:hover .faq-page__hero-icon {
+    transform: rotate(0deg) translateY(-4px) scale(1.04);
+    box-shadow: 0 12px 28px rgba(154, 52, 18, 0.14);
+    background-color: #fff;
+  }
+  .faq-page__hero:hover .faq-page__eyebrow i { animation: faq-chat-nudge 420ms var(--ease-out) both; }
+  @keyframes faq-chat-nudge {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-3px); }
+  }
+}
+
 /* Browse by type marquee: clipping and edge fades stay inside this region. */
 .type-marquee {
   position: relative;
