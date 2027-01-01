@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{c as t}from"./vendor-forms-CnxDjnDe.js";var n=e(t(),1);function r(e){(0,n.useEffect)(()=>{let t=document.title;return document.title=e,()=>{document.title=t}},[e])}export{r as t};

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "user-001",
+    "name": "Alex Johnson",
+    "email": "alex@demo.com",
+    "password": "demo123",
+    "role": "member",
+    "bookings": ["cls-003", "cls-005"]
+  },
+  {
+    "id": "user-002",
+    "name": "Jamie Smith",
+    "email": "jamie@demo.com",
+    "password": "demo123",
+    "role": "member",
+    "bookings": ["cls-001", "cls-007", "cls-010"]
+  },
+  {
+    "id": "user-003",
+    "name": "Admin User",
+    "email": "admin@demo.com",
+    "password": "admin123",
+    "role": "admin",
+    "bookings": []
+  }
+]

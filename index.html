@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/fitslot/favicon.svg" />
+    <meta name="theme-color" content="#C2410C" />
+    <!-- Tells the browser this page supports both colour schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitSlot — Fitness Class Booking</title>
+    <!--
+      No-flash theme script: runs synchronously before any paint.
+      Reads the stored preference (try/catch in case storage is blocked)
+      or falls back to the OS preference, then sets data-bs-theme on <html>
+      so Bootstrap's colour-mode CSS is active before the first render.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('fitslot-theme');
+          if (stored === 'light' || stored === 'dark') {
+            document.documentElement.setAttribute('data-bs-theme', stored);
+            document.documentElement.style.colorScheme = stored;
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.content = stored === 'dark' ? '#111A2E' : '#C2410C';
+            return;
+          }
+        } catch (_) {}
+        // No stored value — use OS preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-bs-theme', 'dark');
+          document.documentElement.style.colorScheme = 'dark';
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.content = '#111A2E';
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/fitslot/assets/index-CCOuz7G0.js"></script>
+    <link rel="modulepreload" crossorigin href="/fitslot/assets/rolldown-runtime-Dl_DZoUm.js">
+    <link rel="modulepreload" crossorigin href="/fitslot/assets/vendor-forms-CnxDjnDe.js">
+    <link rel="modulepreload" crossorigin href="/fitslot/assets/vendor-react-CKjGlzHH.js">
+    <link rel="modulepreload" crossorigin href="/fitslot/assets/vendor-query-YlxfNLGU.js">
+    <link rel="modulepreload" crossorigin href="/fitslot/assets/vendor-router-iGgbjODL.js">
+    <link rel="stylesheet" crossorigin href="/fitslot/assets/index-Becan_Q7.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

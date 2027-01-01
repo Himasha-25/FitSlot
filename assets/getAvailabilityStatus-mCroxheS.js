@@ -1,0 +1,1 @@
+function e(e,t){return e>=t?`full`:t-e<=3?`few-spots`:`available`}export{e as t};
