@@ -38,14 +38,15 @@ function BgIntensityGroup() {
   return (
     <div
       role="group"
-      aria-label="Background intensity"
-      className="d-flex align-items-center gap-1"
+      aria-label="Background glow strength"
+      className="site-footer__intensity"
     >
-      <span className="site-footer__intensity-label">Background:</span>
+      <span className="site-footer__intensity-label">Glow</span>
       <button
         type="button"
         className="site-footer__intensity-btn"
         aria-pressed={intensity === 'calm'}
+        title="Use a softer background glow"
         onClick={() => setIntensity('calm')}
       >
         Calm
@@ -54,6 +55,7 @@ function BgIntensityGroup() {
         type="button"
         className="site-footer__intensity-btn"
         aria-pressed={intensity === 'vivid'}
+        title="Use a brighter background glow"
         onClick={() => setIntensity('vivid')}
       >
         Vivid
@@ -154,7 +156,7 @@ export default function Footer() {
             <span className="d-none d-sm-inline site-footer__bottom-sep" aria-hidden="true">·</span>
             <span>Built with React, TypeScript and Bootstrap</span>
           </div>
-          <div className="d-flex flex-wrap align-items-center gap-2">
+          <div className="site-footer__tools">
             <BgIntensityGroup />
             <BgMotionButton />
             <button
